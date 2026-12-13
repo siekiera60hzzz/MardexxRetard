@@ -81,7 +81,7 @@ public final class MardexxHud {
         int background=HudStyle.background("logo");
         UiShapes.window(g,x,y,label+20,14,4,background,UiShapes.OUTLINE);
         if(!COMPACT.enabled()) separator(g,x+18.5f,y+3.5f);
-        UiFont.bold(12).animated(g,"MR",x+2.5f,y+3,UiShapes.ACCENT);
+        UiShapes.texturedRect(g,UiShapes.linearIcon("icons/mainmenu/brand-logo.png"),x+2,y,15,14,0xffffffff);
         if(!COMPACT.enabled()) font.animated(g,channel,x+22,y+2.5f,UiShapes.ACCENT);
         var top=new ArrayList<Field>();
         if(LOGIN.enabled()) top.add(new Field("W",mc.getUser().getName()));

@@ -29,8 +29,8 @@ public final class MardexxMainMenuScreen extends Screen {
     private static final int WAVE_END = 0xFF1200FF;
 
     private static final String PATH_BG = "icons/mainmenu/background.png";
-    private static final String PATH_ICON = "icons/mainmenu/icon.png";
-    private static final String PATH_OUTLINE = "icons/mainmenu/outline.png";
+    private static final String PATH_ICON = "icons/mainmenu/brand-logo.png";
+    private static final String PATH_OUTLINE = PATH_ICON;
 
     private static float parallaxX;
     private static float parallaxY;
@@ -161,8 +161,8 @@ public final class MardexxMainMenuScreen extends Screen {
 
         if (w > 600.0f) {
             Identifier outlineTex = UiShapes.linearIcon(PATH_OUTLINE);
-            float ow = (1945.0f / 2.0f) * scaleY;
-            float oh = (1415.0f / 2.0f) * scaleY;
+            float ow = 700.0f * scaleY;
+            float oh = ow * 1200.0f / 1298.0f;
             UiShapes.texturedRect(g, outlineTex,
                 px * 0.05f - 330.0f * scaleY,
                 py * 0.05f + 30.0f * scaleY,
@@ -171,7 +171,7 @@ public final class MardexxMainMenuScreen extends Screen {
 
             Identifier iconTex = UiShapes.linearIcon(PATH_ICON);
             float iw = 983.0f;
-            float ih = 781.0f;
+            float ih = iw * 1200.0f / 1298.0f;
             UiShapes.texturedRect(g, iconTex,
                 iw * 0.1f * scaleY + px * 0.4f,
                 cy - iw * 0.2f * scaleY + py * 0.4f,
