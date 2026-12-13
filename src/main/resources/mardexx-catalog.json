@@ -1,0 +1,835 @@
+[
+  {
+    "name": "TargetStrafe",
+    "category": "Movement",
+    "description": "Moves you toward the AttackAura target",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "Sprint",
+    "category": "Movement",
+    "description": "Starts sprinting when you move",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "GuiMove",
+    "category": "Movement",
+    "description": "Lets you move with your inventory open",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "NoSlow",
+    "category": "Movement",
+    "description": "Removes slowdown while using items",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "AutoExplosion",
+    "category": "Combat",
+    "description": "Automatically detonates end crystals",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "NoVelocity",
+    "category": "Combat",
+    "description": "Prevents knockback from environmental effects",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "AutoTotem",
+    "category": "Combat",
+    "description": "Automatically equips a Totem of Undying in your offhand",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "AutoTool",
+    "category": "Player",
+    "description": "Selects the best tool for mining or attacking",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "StreamerMode",
+    "category": "Miscellaneous",
+    "description": "Hides your username for privacy",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "FreeCamera",
+    "category": "Movement",
+    "description": "Lets you move the camera freely",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "AntiBot",
+    "category": "Combat",
+    "description": "Identifies and marks bots spawned by anti-cheat systems",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "ClickGui",
+    "category": "Miscellaneous",
+    "description": "Client menu",
+    "hidden": true,
+    "premium": false
+  },
+  {
+    "name": "AutoTrade",
+    "category": "Miscellaneous",
+    "description": "Trades with villagers for the selected item while the deal remains profitable",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "TapeMouse",
+    "category": "Miscellaneous",
+    "description": "Automatically clicks the mouse",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "AttackAura",
+    "category": "Combat",
+    "description": "Automatically attacks entities within range",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "AutoSwap",
+    "category": "Combat",
+    "description": "Swaps items between your main hand and offhand",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "WTap",
+    "category": "Combat",
+    "description": "Sprints on hit to increase knockback",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "Removals",
+    "category": "Visuals",
+    "description": "Improves FPS by removing unnecessary visual effects",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "Prediction",
+    "category": "Visuals",
+    "description": "Predicts where and when an item will land",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "AutoRespawn",
+    "category": "Player",
+    "description": "Automatically respawns after death",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "Tags",
+    "category": "Visuals",
+    "description": "Displays entity names and details",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "AimBot",
+    "category": "Combat",
+    "description": "Aims at the player closest to your crosshair when using a bow or trident",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "AutoPotion",
+    "category": "Player",
+    "description": "Automatically throws potions at your feet",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "AutoAccept",
+    "category": "Miscellaneous",
+    "description": "Automatically accepts teleport requests",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "NoSlotChange",
+    "category": "Combat",
+    "description": "Fixes inventory item swapping issues",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "BlockESP",
+    "category": "Visuals",
+    "description": "Highlights selected blocks",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "SwordAnimations",
+    "category": "Visuals",
+    "description": "Customizes the swing animation",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "ClickPearl",
+    "category": "Player",
+    "description": "Throws an ender pearl with a key press",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "ClickFriend",
+    "category": "Miscellaneous",
+    "description": "Adds friends with one click",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "NoPush",
+    "category": "Movement",
+    "description": "Prevents knockback under selected conditions",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "NoJumpDelay",
+    "category": "Movement",
+    "description": "Removes the delay between jumps",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "Interface",
+    "category": "Visuals",
+    "description": "Client HUD",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "DiscordActivity",
+    "category": "Miscellaneous",
+    "description": "Displays game activity",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "Trails",
+    "category": "Visuals",
+    "description": "Draws trails behind entities",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "JumpCircles",
+    "category": "Visuals",
+    "description": "Adds jump effects",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "Timer",
+    "category": "Movement",
+    "description": "Speeds up game ticks",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "ElytraHelper",
+    "category": "Miscellaneous",
+    "description": "Quickly equips or removes elytra",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "EntityESP",
+    "category": "Visuals",
+    "description": "Displays entity positions and details",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "AutoArmor",
+    "category": "Player",
+    "description": "Automatically equips the best armor",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "Particles",
+    "category": "Visuals",
+    "description": "Spawns particles on selected events",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "ViewModel",
+    "category": "Visuals",
+    "description": "Adjusts hand positions",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "HitBoxes",
+    "category": "Combat",
+    "description": "Changes entity hitbox sizes",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "AutoLeave",
+    "category": "Miscellaneous",
+    "description": "Uses the selected method to avoid encounters with other players",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "AntiAFK",
+    "category": "Player",
+    "description": "Prevents kicks for inactivity",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "LockSlots",
+    "category": "Player",
+    "description": "Prevents dropping items from selected hotbar slots",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "Arrows",
+    "category": "Visuals",
+    "description": "Points toward nearby entities",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "ItemScroller",
+    "category": "Player",
+    "description": "Moves items quickly in your inventory",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "Crosshair",
+    "category": "Visuals",
+    "description": "Customizes the crosshair",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "WallClimb",
+    "category": "Movement",
+    "description": "Lets you climb walls",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "NoFriendDamage",
+    "category": "Combat",
+    "description": "Prevents damage to friends",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "FullBright",
+    "category": "Visuals",
+    "description": "Brightens dark areas",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "AutoFish",
+    "category": "Player",
+    "description": "Automates fishing",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "OpenWalls",
+    "category": "Miscellaneous",
+    "description": "Lets you interact with containers through walls",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "NoInteract",
+    "category": "Player",
+    "description": "Blocks interaction with selected entities and blocks",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "InventoryPlus",
+    "category": "Miscellaneous",
+    "description": "Adds four inventory slots",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "Tracers",
+    "category": "Visuals",
+    "description": "Draws lines to entities",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "AirJump",
+    "category": "Movement",
+    "description": "Lets you jump in midair",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "TriggerBot",
+    "category": "Combat",
+    "description": "Automatically attacks enemies under your crosshair",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "Flight",
+    "category": "Movement",
+    "description": "Enables flight",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "ToggleSounds",
+    "category": "Miscellaneous",
+    "description": "Plays sounds when modules are toggled",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "TickRateSync",
+    "category": "Miscellaneous",
+    "description": "Syncs attack cooldown with server TPS",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "Ambience",
+    "category": "Visuals",
+    "description": "Customizes the atmosphere",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "ChinaHat",
+    "category": "Visuals",
+    "description": "Adds a conical hat to your character",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "AutoEatGApple",
+    "category": "Player",
+    "description": "Automatically eats golden apples",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "NoEntityTrace",
+    "category": "Player",
+    "description": "Lets you click through entities",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "Strafe",
+    "category": "Movement",
+    "description": "Enables quick dashes in midair",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "FuntimeHelper",
+    "category": "Miscellaneous",
+    "description": "Tools for the FunTime server",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "ThirdPerson",
+    "category": "Visuals",
+    "description": "Lets you look around in third person without changing your visible facing direction",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "Speed",
+    "category": "Movement",
+    "description": "Increases movement speed",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "ShulkerPreview",
+    "category": "Visuals",
+    "description": "Hold CTRL while hovering over a shulker box to preview its contents",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "SeeInvisibles",
+    "category": "Visuals",
+    "description": "Adjusts the opacity of invisible players",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "AirPlace",
+    "category": "Miscellaneous",
+    "description": "Lets you place blocks in midair",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "ReallyWorldHelper",
+    "category": "Miscellaneous",
+    "description": "Tools for the ReallyWorld server",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "Nuker",
+    "category": "Player",
+    "description": "Automatically breaks blocks within range",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "AutoEat",
+    "category": "Player",
+    "description": "Automatically eats to restore health and hunger",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "FastExp",
+    "category": "Player",
+    "description": "Quickly throws experience bottles",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "AutoMyst",
+    "category": "Player",
+    "description": "Automatically opens and loots chests at FunTime events",
+    "hidden": false,
+    "premium": true
+  },
+  {
+    "name": "AspectRatio",
+    "category": "Visuals",
+    "description": "Changes the screen aspect ratio",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "Hands",
+    "category": "Visuals",
+    "description": "Applies a mirror effect to your hands",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "AutoJump",
+    "category": "Movement",
+    "description": "Automatically jumps",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "ExpCollect",
+    "category": "Miscellaneous",
+    "description": "Automatically fills experience bottles to the selected level on FunTime",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "AutoAuth",
+    "category": "Miscellaneous",
+    "description": "Generates and remembers a strong account password",
+    "hidden": false,
+    "premium": true
+  },
+  {
+    "name": "Animations",
+    "category": "Visuals",
+    "description": "Animates selected actions",
+    "hidden": false,
+    "premium": true
+  },
+  {
+    "name": "ChatHelper",
+    "category": "Miscellaneous",
+    "description": "Adds chat tools",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "FastBreak",
+    "category": "Player",
+    "description": "Speeds up block breaking",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "SRPSpoofer",
+    "category": "Miscellaneous",
+    "description": "Reports the server resource pack as installed",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "PacketCriticals",
+    "category": "Combat",
+    "description": "Performs critical hits without jumping",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "SuperFirework",
+    "category": "Movement",
+    "description": "Increases elytra flight speed and range when using fireworks",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "ItemHelper",
+    "category": "Miscellaneous",
+    "description": "Uses an item with a key press",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "NoWeb",
+    "category": "Movement",
+    "description": "Speeds up movement through cobwebs",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "VoiceChat",
+    "category": "Miscellaneous",
+    "description": "Enables voice chat with other players",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "NoServerRotation",
+    "category": "Miscellaneous",
+    "description": "Prevents the server from changing your camera angle",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "AutoJoin",
+    "category": "Player",
+    "description": "Automatically joins the selected server",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "FastPlace",
+    "category": "Miscellaneous",
+    "description": "Removes block placement delay",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "ExtendedTab",
+    "category": "Visuals",
+    "description": "Shows more players in the tab list",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "Scoreboard Health",
+    "category": "Miscellaneous",
+    "description": "Uses an alternative method to read player health",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "ElytraTarget",
+    "category": "Movement",
+    "description": "Follows the Attack Aura target with elytra",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "AuctionHelper",
+    "category": "Miscellaneous",
+    "description": "Highlights the best auction deal",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "ItemPhysics",
+    "category": "Visuals",
+    "description": "Adds physics to dropped items",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "AutoClanUpgrade",
+    "category": "Miscellaneous",
+    "description": "Automatically upgrades your clan with redstone dust on FunTime",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "IRC",
+    "category": "Miscellaneous",
+    "description": "Lets you chat with other users",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "MovementHelper",
+    "category": "Movement",
+    "description": "Adds movement tools",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "ItemRelease",
+    "category": "Player",
+    "description": "Automatically releases fully drawn items",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "AutoCreeperFarm",
+    "category": "Miscellaneous",
+    "description": "Automatically runs after and kills creepers",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "AutoInvisible",
+    "category": "Player",
+    "description": "Automatically drinks invisibility potions",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "HolyWorldHelper",
+    "category": "Miscellaneous",
+    "description": "Tools for the HolyWorld server",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "FireworkESP",
+    "category": "Visuals",
+    "description": "Shows where fireworks were used",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "PartyPoint",
+    "category": "Miscellaneous",
+    "description": "Places markers for your group",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "UseTracker",
+    "category": "Miscellaneous",
+    "description": "Notifies you when other players use food or potions",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "FakeLag",
+    "category": "Player",
+    "description": "Delays outgoing packets with a ghost of the server position",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "Blink",
+    "category": "Player",
+    "description": "Pauses outgoing packets",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "WebTrap",
+    "category": "Combat",
+    "description": "Automatically traps opponents in cobwebs",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "PotionTracker",
+    "category": "Miscellaneous",
+    "description": "Notifies you of applied effects",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "AirStuck",
+    "category": "Movement",
+    "description": "Lets you hover in midair",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "FarmBuilder",
+    "category": "Miscellaneous",
+    "description": "Automatically builds a creeper farm",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "Trajectory",
+    "category": "Visuals",
+    "description": "Draws the trajectory of thrown items",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "WaterLeave",
+    "category": "Movement",
+    "description": "Lets you jump out of water above soul sand or magma",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "NoFall",
+    "category": "Movement",
+    "description": "Prevents fall damage",
+    "hidden": false,
+    "premium": false
+  },
+  {
+    "name": "SpawnerScanner",
+    "category": "Visuals",
+    "description": "Shows nearby Nether fortress and bastion spawners",
+    "hidden": false,
+    "premium": false
+  }
+]

@@ -1,0 +1,146 @@
+[
+  {
+    "key": "selector.basic",
+    "label": "Primary",
+    "initial": -518845415,
+    "legacyLabel": "Основной"
+  },
+  {
+    "key": "selector.visualModules",
+    "label": "Visual modules",
+    "initial": -5409793,
+    "legacyLabel": "Визуальные модули"
+  },
+  {
+    "key": "selector.text",
+    "label": "Text",
+    "initial": -1,
+    "legacyLabel": "Текст"
+  },
+  {
+    "key": "selector.inactiveText",
+    "label": "Inactive text",
+    "initial": -1342177281,
+    "legacyLabel": "Неактивный текст"
+  },
+  {
+    "key": "selector.headerText",
+    "label": "Heading text",
+    "initial": -1,
+    "legacyLabel": "Текст заголовков"
+  },
+  {
+    "key": "selector.premiumText",
+    "label": "Premium text",
+    "initial": -4347546,
+    "legacyLabel": "Премиум текст"
+  },
+  {
+    "key": "selector.slider",
+    "label": "Slider",
+    "initial": -9024359,
+    "legacyLabel": "Слайдер"
+  },
+  {
+    "key": "selector.sliderCircle",
+    "label": "Slider thumb",
+    "initial": -1,
+    "legacyLabel": "Круг слайдера"
+  },
+  {
+    "key": "selector.sliderWindow",
+    "label": "Slider panel",
+    "initial": -9024359,
+    "legacyLabel": "Окно слайдера"
+  },
+  {
+    "key": "selector.switch",
+    "label": "Toggle",
+    "initial": -4325632,
+    "legacyLabel": "Переключатель"
+  },
+  {
+    "key": "selector.inactiveSwitch",
+    "label": "Inactive toggle",
+    "initial": -65536,
+    "legacyLabel": "Неактивный переключатель"
+  },
+  {
+    "key": "selector.button",
+    "label": "Button",
+    "initial": -11652250,
+    "legacyLabel": "Кнопка"
+  },
+  {
+    "key": "selector.inactiveButton",
+    "label": "Inactive button",
+    "initial": 2017142348,
+    "legacyLabel": "Неактивная кнопка"
+  },
+  {
+    "key": "selector.outline",
+    "label": "Outline",
+    "initial": 845628825,
+    "legacyLabel": "Обводка"
+  },
+  {
+    "key": "selector.separator",
+    "label": "Divider",
+    "initial": 603979775,
+    "legacyLabel": "Разделитель"
+  },
+  {
+    "key": "selector.scrollBar",
+    "label": "Scrollbar",
+    "initial": 515079933,
+    "legacyLabel": "Скролл бар"
+  },
+  {
+    "key": "selector.field",
+    "label": "Field",
+    "initial": 861288831,
+    "legacyLabel": "Поле"
+  },
+  {
+    "key": "selector.inactiveField",
+    "label": "Inactive field",
+    "initial": 55982463,
+    "legacyLabel": "Неактивное поле"
+  },
+  {
+    "key": "selector.logo",
+    "label": "Logo",
+    "initial": -3766785,
+    "legacyLabel": "Лого"
+  },
+  {
+    "key": "selector.textInLogo",
+    "label": "Logo text",
+    "initial": -1,
+    "legacyLabel": "Текст в лого"
+  },
+  {
+    "key": "selector.backgroundInTooltips",
+    "label": "Tooltip background",
+    "initial": -518845415,
+    "legacyLabel": "Фон в подсказках"
+  },
+  {
+    "key": "selector.textInTooltips",
+    "label": "Tooltip text",
+    "initial": -1,
+    "legacyLabel": "Текст в подсказках"
+  },
+  {
+    "key": "selector.windowBackground",
+    "label": "Panel background",
+    "initial": -1491923943,
+    "legacyLabel": "Фон окон"
+  },
+  {
+    "key": "selector.windowText",
+    "label": "Panel text",
+    "initial": -1,
+    "legacyLabel": "Текст окон"
+  }
+]

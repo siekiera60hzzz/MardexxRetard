@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "package": "ua.mardexx.retard.mixin.misc",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "MiscMinecraftAccess",
+    "MiscMinecraftMixin",
+    "MiscCommonPacketMixin",
+    "MiscPacketMixin",
+    "MiscChatMixin",
+    "MiscChatComponentMixin",
+    "MiscAvatarRendererMixin",
+    "MiscPlayerTabOverlayMixin",
+    "MiscContainerScreenMixin",
+    "MiscGuiMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

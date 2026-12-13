@@ -1,0 +1,1 @@
+{"schemaVersion":1,"id":"mardexx-combat-verification","version":"1.0","environment":"client","entrypoints":{"client":["ua.mardexx.retard.verification.CombatCheck"]},"mixins":["mardexx-combat-verification.mixins.json"]}

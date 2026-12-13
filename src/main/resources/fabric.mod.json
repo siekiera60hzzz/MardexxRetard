@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "mardexx",
+  "version": "${version}",
+  "name": "MardexxRetard",
+  "mixins": ["mardexx.mixins.json", "mardexx-player.mixins.json", "mardexx-friends.mixins.json", "mardexx-combat.mixins.json", "mardexx-movement.mixins.json", "mardexx-visual.mixins.json", "mardexx-misc.mixins.json"],
+  "environment": "client",
+  "entrypoints": {
+    "client": ["ua.mardexx.retard.MardexxClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": ">=0.141.6"
+  }
+}

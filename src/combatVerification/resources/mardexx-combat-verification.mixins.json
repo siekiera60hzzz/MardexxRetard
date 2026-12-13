@@ -1,0 +1,1 @@
+{"required": true, "package": "ua.mardexx.retard.verification.mixin", "compatibilityLevel": "JAVA_21", "client": ["QAWindowMixin", "CombatPacketCheck"], "injectors": {"defaultRequire": 1}}

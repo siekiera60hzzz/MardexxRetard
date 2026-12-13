@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "ua.mardexx.retard.combat.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["EntityCombatAccess", "AuraPlayerAccess", "AuraInputAccess", "AuraFovAccess", "TridentAccess", "TotemPacketMixin", "AuraClientTickMixin", "AuraPlayerMixin", "AuraAttackMixin", "AuraSprintMixin", "AuraRenderMixin", "AuraPacketMixin", "CombatEntityHitboxMixin", "CombatLocalPlayerInputMixin", "CombatGameModeMixin", "CombatInboundPacketMixin", "CombatCommonInboundMixin"],
+  "injectors": {"defaultRequire": 1}
+}

@@ -1,0 +1,116 @@
+plugins {
+    id 'fabric-loom' version '1.17.21'
+}
+
+group = 'ua.mardexx.retard'
+version = '0.1.0+1.21.11'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    minecraft 'com.mojang:minecraft:1.21.11'
+    mappings loom.officialMojangMappings()
+    modImplementation 'net.fabricmc:fabric-loader:0.19.3'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.141.6+1.21.11'
+    modRuntimeOnly files('libs/IAS-9.0.7+1.21.11-fabric.jar')
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand version: project.version
+    }
+}
+
+// This fixture runs real attacks against an isolated integrated server. It is never packaged in the mod.
+sourceSets {
+    combatVerification {
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+        runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+    }
+}
+
+tasks.register('verifyAuraMovement', JavaExec) {
+    group = 'verification'
+    description = 'Checks movement direction quantization, action keys and WTap normalization without starting Minecraft.'
+    dependsOn tasks.named('combatVerificationClasses')
+    classpath = sourceSets.combatVerification.runtimeClasspath
+    mainClass = 'ua.mardexx.retard.combat.AuraMovementCheck'
+}
+
+tasks.register('verifyHvhRotation', JavaExec) {
+    group = 'verification'
+    dependsOn tasks.named('combatVerificationClasses')
+    classpath = sourceSets.combatVerification.runtimeClasspath
+    mainClass = 'ua.mardexx.retard.combat.AuraHvhRotationCheck'
+}
+
+tasks.register('verifyHvhSpeed', JavaExec) {
+    group = 'verification'
+    dependsOn tasks.named('combatVerificationClasses')
+    classpath = sourceSets.combatVerification.runtimeClasspath
+    mainClass = 'ua.mardexx.retard.movement.HvhSpeedCheck'
+}
+
+tasks.register('verifyFakeLagPort', JavaExec) {
+    group = 'verification'
+    dependsOn tasks.named('combatVerificationClasses')
+    classpath = sourceSets.combatVerification.runtimeClasspath
+    mainClass = 'ua.mardexx.retard.player.FakeLagPortCheck'
+}
+
+tasks.register('verifyCombat', JavaExec) {
+    group = 'verification'
+    description = 'Checks aura damage, criticals, reach, occlusion, friends and rotations in a copied test world.'
+    dependsOn tasks.named('combatVerificationClasses')
+    dependsOn { tasks.named('runClient').get().taskDependencies.getDependencies(tasks.named('runClient').get()) }
+    def verificationDir = layout.buildDirectory.dir('combat-verification')
+    def resultFile = verificationDir.map { it.file('result.txt').asFile }
+    doFirst {
+        def seed = providers.gradleProperty('combatVerificationWorld').orNull
+        if (!seed || !file(seed).isDirectory()) {
+            throw new GradleException('Supply -PcombatVerificationWorld=<existing singleplayer world directory>; only a copy is modified.')
+        }
+        def directory = verificationDir.get().asFile
+        directory.mkdirs()
+        copy { from file(seed); into new File(directory, 'saves/NurQA') }
+        new File(directory,'options.txt').setText('onboardAccessibility:false\npauseOnLostFocus:false\nsoundCategory_master:0.0\nsoundCategory_music:0.0\nrenderDistance:2\nsimulationDistance:5\nmaxFps:40\nguiScale:2\nfullscreen:false\n','UTF-8')
+        // A previous pass must never satisfy the result of the current process.
+        resultFile.get().delete()
+        def client = tasks.named('runClient').get()
+        def snapshot = providers.gradleProperty('combatVerificationClientSnapshot').orNull
+        if (snapshot) {
+            def snapshotRoot = file(snapshot)
+            if (!new File(snapshotRoot,'classes').isDirectory() || !new File(snapshotRoot,'resources').isDirectory()) {
+                throw new GradleException('The comparison snapshot must contain classes and resources directories.')
+            }
+            classpath = files(client.classpath.files.collect { entry ->
+                entry == layout.buildDirectory.dir('classes/java/main').get().asFile ? new File(snapshotRoot,'classes') :
+                    entry == layout.buildDirectory.dir('resources/main').get().asFile ? new File(snapshotRoot,'resources') : entry
+            }) + sourceSets.combatVerification.output
+        } else classpath = client.classpath + sourceSets.combatVerification.output
+        mainClass.set(client.mainClass)
+        setJvmArgs(client.allJvmArgs.findAll { !it.startsWith('-Xmx') && !it.startsWith('-Xms') })
+        jvmArgs '-Xms64m', '-Xmx512m', '-XX:ActiveProcessorCount=2', '-XX:+UseSerialGC'
+        systemProperty 'mardexx.verification.result', resultFile.get().absolutePath
+        systemProperty 'mardexx.verification.focus', providers.gradleProperty('combatVerificationFocus').getOrElse('all')
+        workingDir directory
+        setArgs(client.args + ['--gameDir', directory.absolutePath, '--width', '854', '--height', '480'])
+    }
+    doLast {
+        if (!resultFile.get().isFile() || resultFile.get().getText('UTF-8').strip() != 'PASS') {
+            throw new GradleException('Integrated-server combat verification failed; inspect build/combat-verification/logs/latest.log.')
+        }
+    }
+}

@@ -1,0 +1,201 @@
+[
+  {
+    "key": "dragonTrap",
+    "ticks": 600,
+    "blocks": [
+      "chiseled_polished_blackstone",
+      "polished_blackstone_brick_stairs",
+      "polished_blackstone_brick_slab",
+      "netherite_block",
+      "polished_basalt",
+      "smooth_stone_slab",
+      "lodestone"
+    ],
+    "name": "Dragon Trap"
+  },
+  {
+    "key": "damnedTrap",
+    "ticks": 300,
+    "blocks": [
+      "chiseled_polished_blackstone",
+      "crying_obsidian",
+      "respawn_anchor",
+      "cracked_polished_blackstone_bricks",
+      "polished_blackstone_brick_stairs",
+      "polished_blackstone_bricks"
+    ],
+    "name": "Cursed Trap"
+  },
+  {
+    "key": "brutalTrap",
+    "ticks": 300,
+    "blocks": [
+      "crying_obsidian",
+      "blackstone_slab",
+      "gilded_blackstone",
+      "polished_blackstone_bricks",
+      "netherite_block",
+      "blackstone"
+    ],
+    "name": "Brutal Trap"
+  },
+  {
+    "key": "frostyTrap",
+    "ticks": 300,
+    "blocks": [
+      "blue_ice",
+      "smooth_quartz_slab",
+      "snow_block"
+    ],
+    "name": "Ice Trap"
+  },
+  {
+    "key": "inevitableTrap",
+    "ticks": 300,
+    "blocks": [
+      "polished_basalt",
+      "andesite_stairs",
+      "andesite",
+      "dead_tube_coral_block"
+    ],
+    "name": "Inevitable Trap"
+  },
+  {
+    "key": "insidiousTrap",
+    "ticks": 300,
+    "blocks": [
+      "nether_bricks",
+      "nether_brick_slab",
+      "chiseled_nether_bricks",
+      "nether_wart_block",
+      "nether_brick_stairs",
+      "red_nether_brick_stairs"
+    ],
+    "name": "Treacherous Trap"
+  },
+  {
+    "key": "lethalTrap",
+    "ticks": 300,
+    "blocks": [
+      "crimson_hyphae",
+      "magma_block",
+      "red_nether_brick_stairs",
+      "red_nether_brick_slab",
+      "red_nether_bricks"
+    ],
+    "name": "Deadly Trap"
+  },
+  {
+    "key": "pearlTrap",
+    "ticks": 300,
+    "blocks": [
+      "prismarine",
+      "prismarine_bricks",
+      "dark_prismarine",
+      "sea_lantern",
+      "prismarine_brick_slab"
+    ],
+    "name": "Pearl Trap"
+  },
+  {
+    "key": "sinisterTrap",
+    "ticks": 300,
+    "blocks": [
+      "cracked_stone_bricks",
+      "mossy_stone_bricks",
+      "mossy_cobblestone",
+      "chiseled_stone_bricks",
+      "stone_brick_slab",
+      "stone_bricks"
+    ],
+    "name": "Sinister Trap"
+  },
+  {
+    "key": "singularTrap",
+    "ticks": 300,
+    "blocks": [
+      "black_concrete",
+      "coal_block",
+      "blackstone_slab",
+      "coal_block"
+    ],
+    "name": "Singularity Trap"
+  },
+  {
+    "key": "royalTrap",
+    "ticks": 300,
+    "blocks": [
+      "light_gray_stained_glass",
+      "diorite_stairs",
+      "gilded_blackstone",
+      "polished_diorite",
+      "netherite_block",
+      "diorite",
+      "diorite_wall",
+      "polished_diorite_slab"
+    ],
+    "name": "Royal Trap"
+  },
+  {
+    "key": "phantomTrap",
+    "ticks": 300,
+    "blocks": [
+      "white_stained_glass",
+      "chiseled_quartz_block",
+      "quartz_pillar",
+      "quartz_slab"
+    ],
+    "name": "Ghost Trap"
+  },
+  {
+    "key": "mysticalTrap",
+    "ticks": 300,
+    "blocks": [
+      "magenta_stained_glass",
+      "purpur_block",
+      "purpur_stairs",
+      "purpur_pillar",
+      "end_stone_bricks",
+      "end_stone_brick_wall"
+    ],
+    "name": "Mystic Trap"
+  },
+  {
+    "key": "excruciatingTrap",
+    "ticks": 300,
+    "blocks": [
+      "polished_blackstone_wall",
+      "coal_block",
+      "blackstone",
+      "netherite_block",
+      "blackstone_stairs",
+      "polished_blackstone_bricks",
+      "polished_blackstone_brick_stairs",
+      "polished_blackstone_slab"
+    ],
+    "name": "Agonizing Trap"
+  },
+  {
+    "key": "nightmareTrap",
+    "ticks": 300,
+    "blocks": [
+      "quartz_pillar",
+      "quartz_stairs",
+      "quartz_bricks",
+      "quartz_block",
+      "chiseled_quartz_block"
+    ],
+    "name": "Nightmare Trap"
+  },
+  {
+    "key": "defaultTrap",
+    "ticks": 300,
+    "blocks": [
+      "dead_tube_coral_block",
+      "andesite_stairs",
+      "cobblestone",
+      "andesite"
+    ],
+    "name": "Regular Trap"
+  }
+]

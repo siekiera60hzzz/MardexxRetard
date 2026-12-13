@@ -1,0 +1,5 @@
+{
+  "mardexx.friends.added": "Friend '%s' added!",
+  "mardexx.friends.removed": "Friend '%s' removed!",
+  "mardexx.friends.save_failed": "Could not save the local friend list."
+}
