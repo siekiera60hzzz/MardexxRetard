@@ -23,6 +23,7 @@ public final class MardexxClient implements ClientModInitializer {
             .visibleWhen(() -> RATIO.value().equals("Custom"));
 
     @Override public void onInitializeClient() {
+        ua.mardexx.retard.misc.HitSound.init();
         Modules.implement("ClickGui");
         Modules.implement("Interface");
         PlayerFeatures.init();
@@ -44,6 +45,7 @@ public final class MardexxClient implements ClientModInitializer {
         ua.mardexx.retard.commands.ClientCommands.init();
         ua.mardexx.retard.commands.ClientCommandsHud.init();
         Modules.load();
+        ua.mardexx.retard.misc.DiscordActivity.init();
         ua.mardexx.retard.ui.StartupNotice.register();
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (RESPAWN.enabled() && mc.screen instanceof DeathScreen && mc.player != null &&

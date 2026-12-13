@@ -763,6 +763,13 @@
     "premium": false
   },
   {
+    "name": "HitSound",
+    "category": "Miscellaneous",
+    "description": "Plays a custom sound when attacking living entities",
+    "hidden": false,
+    "premium": false
+  },
+  {
     "name": "FakeLag",
     "category": "Player",
     "description": "Delays outgoing packets with a ghost of the server position",

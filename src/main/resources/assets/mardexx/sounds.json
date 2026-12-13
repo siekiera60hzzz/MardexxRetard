@@ -1,0 +1,37 @@
+{
+  "uwu": {
+    "sounds": [
+      "mardexx:uwu"
+    ]
+  },
+  "pew": {
+    "sounds": [
+      "mardexx:pew"
+    ]
+  },
+  "messenger": {
+    "sounds": [
+      "mardexx:messenger"
+    ]
+  },
+  "imposter": {
+    "sounds": [
+      "mardexx:imposter"
+    ]
+  },
+  "winxp": {
+    "sounds": [
+      "mardexx:winxp"
+    ]
+  },
+  "bell": {
+    "sounds": [
+      "mardexx:bell"
+    ]
+  },
+  "nwm1": {
+    "sounds": [
+      "mardexx:nwm1"
+    ]
+  }
+}

@@ -53,6 +53,11 @@ abstract class CombatGameModeMixin {
         CombatModules.beforeAttack(player, target);
     }
 
+    @Inject(method="attack",at=@At("TAIL"))
+    private void mardexx$hitSound(Player player,Entity target,CallbackInfo ci) {
+        if(player==Minecraft.getInstance().player)ua.mardexx.retard.misc.HitSound.onAttack(target);
+    }
+
     @Inject(method = "interact", at = @At("HEAD"), cancellable = true)
     private void mardexx$onInteract(Player player, Entity target, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
         if (CombatModules.blocksInteraction(target)) {
