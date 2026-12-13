@@ -3,6 +3,7 @@
   "package": "ua.mardexx.retard.mixin.visual",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "SpawnerAccess",
     "GameRendererAccess",
     "AmbienceLevelMixin",
     "FogRendererMixin",

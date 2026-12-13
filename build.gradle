@@ -70,6 +70,27 @@ tasks.register('verifyFakeLagPort', JavaExec) {
     mainClass = 'ua.mardexx.retard.player.FakeLagPortCheck'
 }
 
+tasks.register('verifyDiscordNative', JavaExec) {
+    group = 'verification'
+    dependsOn tasks.named('combatVerificationClasses')
+    classpath = sourceSets.combatVerification.runtimeClasspath
+    mainClass = 'ua.mardexx.retard.verification.DiscordNativeCheck'
+}
+
+tasks.register('verifyAuraCriticalWindow', JavaExec) {
+    group = 'verification'
+    dependsOn tasks.named('combatVerificationClasses')
+    classpath = sourceSets.combatVerification.runtimeClasspath
+    mainClass = 'ua.mardexx.retard.verification.AuraCriticalWindowCheck'
+}
+
+tasks.register('verifyClosestHitboxPoint', JavaExec) {
+    group = 'verification'
+    dependsOn tasks.named('combatVerificationClasses')
+    classpath = sourceSets.combatVerification.runtimeClasspath
+    mainClass = 'ua.mardexx.retard.verification.ClosestHitboxPointCheck'
+}
+
 tasks.register('verifyCombat', JavaExec) {
     group = 'verification'
     description = 'Checks aura damage, criticals, reach, occlusion, friends and rotations in a copied test world.'

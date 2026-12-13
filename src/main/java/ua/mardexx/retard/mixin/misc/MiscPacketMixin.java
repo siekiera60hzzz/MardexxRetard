@@ -83,6 +83,7 @@ public abstract class MiscPacketMixin {
             Entity e = packet.getEntity(mc.level);
             if (e != null) {
                 if (packet.getEventId() == 35) {
+                    ua.mardexx.retard.visual.TagsFeature.onTotemPop(e);
                     MiscHelpers.onTotemPop(mc, e);
                 } else if (packet.getEventId() == 30) {
                     ua.mardexx.retard.ui.NotificationHud.onShieldBreak(mc, e);

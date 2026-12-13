@@ -20,18 +20,21 @@ final class AuraPolarRotation {
    private boolean pitchChangeActive,cooldownReady;
    private int pitchChangeDurationMs;
    private double range;
+   private Vec3 closestPoint;
    private LivingEntity cachedTarget;
    private int cachedTick=-1;
    private Vec3 cachedPoint;
    private Minecraft mc(){return client;}
    void reset(){pitchChangeActive=false;snapTicks=0;cachedTarget=null;cachedPoint=null;cachedTick=-1;}
-   Rotation rotate(Minecraft mc,LivingEntity target,Rotation base,Rotation camera,double range,boolean attackReady,boolean cooldownReady) {
+   Rotation rotate(Minecraft mc,LivingEntity target,Rotation base,Rotation camera,double range,boolean attackReady,boolean cooldownReady,Vec3 closestPoint) {
+      this.closestPoint=closestPoint;
       this.client=mc;this.base=base;this.camera=camera;this.range=range;this.cooldownReady=cooldownReady;this.result=base;
       rotatePolar(target,attackReady,false);
       return result.normalized(mc,base);
    }
-   Vec3 point(Minecraft mc,LivingEntity target){this.client=mc;return getAimPoint(target);}
+   Vec3 point(Minecraft mc,LivingEntity target){this.client=mc;this.closestPoint=null;return getAimPoint(target);}
    private Vec3 getAimPoint(LivingEntity target){
+      if(closestPoint!=null)return closestPoint;
       if(cachedTarget!=target || cachedTick!=client.player.tickCount || cachedPoint==null){
          cachedTarget=target;cachedTick=client.player.tickCount;cachedPoint=chooseAimPoint(target.getBoundingBox());
       }

@@ -3,6 +3,7 @@
   "package": "ua.mardexx.retard.movement.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "GhostFrameMixin",
     "MovementKeyAccess",
     "MovementMovePacketAccess",
     "MovementCameraAccess",

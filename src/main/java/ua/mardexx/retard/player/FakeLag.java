@@ -50,7 +50,7 @@ public final class FakeLag {
 
    public static void init() {
       net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler,client)->INSTANCE.worldChanged());
-      net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(context->{
+      net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.END_MAIN.register(context->{
          if(module.enabled() && mc.player!=null && mc.level!=null)INSTANCE.onWorldRender(GhostRenderEvent.from(context));
       });
       net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(client->INSTANCE.chromeGhost.close());
@@ -66,7 +66,11 @@ public final class FakeLag {
       onToggle(module.enabled());
       if(module.enabled() && mc.player!=null && mc.level!=null)INSTANCE.onTick();
    }
-   private void worldChanged() {setState(false);world=null;}
+   private void worldChanged() {
+      // Old-world packets must never be replayed into the next world or connection.
+      synchronized(packets){packets.clear();}
+      setState(false);world=null;serverPos=null;renderPos=null;attackTimeout=0;
+   }
    private boolean isState(){return module.enabled();}
    private void setState(boolean value){if(module.enabled()!=value)module.toggle();}
    public static boolean replaying(){return INSTANCE.flushing;}
@@ -76,6 +80,7 @@ public final class FakeLag {
       if(!module.enabled())return false;
       var event=new FakeLagPacketEvent(packet,true);
       INSTANCE.onPacket(event);
+      if(!event.cancelled())INSTANCE.observeSent(packet);
       return event.cancelled();
    }
    public static void receive(Packet<?> packet) {
@@ -92,6 +97,8 @@ public final class FakeLag {
       this.lastPulse = System.currentTimeMillis();
       this.flushing = false;
       this.disabledUntil = 0L;
+      this.attackTimeout=0;
+      this.world=mc.level;
       this.serverPos = mc.player != null ? new Vec3(mc.player.getX(), mc.player.getY(), mc.player.getZ()) : null;
       this.renderPos = this.serverPos;
       this.ghostVisibility.reset();this.lastRenderNanos=0L;
@@ -187,6 +194,11 @@ public final class FakeLag {
    }
 
    private void onReceive(Packet<?> packet) {
+      if(packet instanceof ClientboundPlayerPositionPacket) {
+         synchronized(packets){packets.clear();}
+         attackTimeout=3;serverPos=null;renderPos=null;ghostVisibility.reset();
+         return;
+      }
       if (this.disableOnHit.enabled() && mc.player != null && mc.level != null) {
          if (packet instanceof ClientboundEntityEventPacket) {
             ClientboundEntityEventPacket statusPacket = (ClientboundEntityEventPacket)packet;
@@ -368,6 +380,13 @@ public final class FakeLag {
    }
 
    private void sendPacket(Packet<?> packet) {
+      observeSent(packet);
+      // Replay at the same connection layer that captured the packet. Higher-level
+      // send hooks (Blink/GuiMove) must not capture it a second time.
+      mc.getConnection().getConnection().send(packet);
+   }
+
+   private void observeSent(Packet<?> packet) {
       if (packet instanceof ServerboundMovePlayerPacket move) {
          if (mc.player != null) {
             double x = move.getX(this.serverPos != null ? this.serverPos.x : mc.player.getX());
@@ -376,8 +395,6 @@ public final class FakeLag {
             this.serverPos = new Vec3(x, y, z);
          }
       }
-
-      mc.getConnection() .send(packet);
    }
 
 

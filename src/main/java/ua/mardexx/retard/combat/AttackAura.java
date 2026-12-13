@@ -41,6 +41,8 @@ public final class AttackAura {
         final Modules.Option priority=module.choice("priorityBy","Prioritize by","All","Distance","Health","Field of view","Armor","All");
         final Modules.Option aim=module.choice("aimType","Aim type","Grim/Vulcan","Grim/Vulcan","HolyWorld","Matrix/Vulcan","Legit","Spooky","HVH","Polar","Legit Snap","FunTime Snap");
         final Modules.Option correction=module.choice("movementCorrection","Movement correction","Free","Free","Follow","Focused");
+        final Modules.Option raytrace=module.bool("raytrace","Raytrace",true);
+        final Modules.Option aimPoint=module.choice("aimPoint","Aim point","Default","Default","Closest hitbox");
         final Modules.Option visual=module.choice("showTarget","Target indicator","Ghosts","Ring","Ghosts","Diamond","None");
         final Modules.Option sprint=module.choice("sprint","Sprint","Legit","Legit","FunTime","Fast");
         final Modules.Option container=module.bool("dontAttackIf.openContainer","Container open",true);
@@ -48,7 +50,7 @@ public final class AttackAura {
         final Modules.Option food=module.bool("dontAttackIf.usingFood","Eating",true);
         final Modules.Option dontAttack=module.group("dontAttackIf","Do not attack when",List.of(container,gliding,food));
         final Modules.Option range=module.number("attackRadius","Attack range",3,2.5,6,.1);
-        final Modules.Option detection=module.number("detectionRadius","Detection range",1,0,3,.1);
+        final Modules.Option detection=module.number("detectionRadius","Pre-distance",1,0,6,.1);
         final Modules.Option yawSpeed=legit(module.number("yawSpeed","Yaw speed",.9,.1,.9,.05));
         final Modules.Option yawClamp=legit(module.number("yawSpeedClamp","Yaw speed limit",20,10,40,5));
         final Modules.Option random=legit(module.number("randomStrength","Randomness",1,0,3,.1));
@@ -157,7 +159,8 @@ public final class AttackAura {
         boolean fallingSoon=!owner.onGround() && (owner.fallDistance>0 || (owner.getDeltaMovement().y-.08)*.98<0);
         boolean resetDue=crit && !paused(mc) && fallingSoon
                 && sinceHit>=requiredTicks-1 && owner.getAttackStrengthScale(1.5f)>.9f
-                && owner.getEyePosition().distanceTo(nearest(mc,target))<=options.range.number();
+                && AuraCriticalWindow.withinNextTick(owner.getEyePosition(),owner.getDeltaMovement(),
+                    target.getBoundingBox(),target.getDeltaMovement(),options.range.number());
         if(resetDue && owner.isSprinting()){owner.setSprinting(false);stopSprint=true;}
         if(stopSprint){owner.setSprinting(false);if(!crit || !fallingSoon)stopSprint=false;}
         // In 1.21.11 the normal movement phase reports sprint. A critical attack must
@@ -184,7 +187,11 @@ public final class AttackAura {
         var mc=Minecraft.getInstance();
         try {
             if(!applied || !usable(mc) || !attack || !valid(mc,target) || !CombatPacketPhase.canAttack())return;
-            if(!hits(mc,target,rotation,options.range.number(),throughWalls()))return;
+            // Reach and visibility remain mandatory even when the directional ray is disabled.
+            if(owner.getEyePosition().distanceTo(nearest(owner.getEyePosition(),target.getBoundingBox()))>options.range.number())return;
+            if(CombatModules.blocksInteraction(target))return;
+            if(options.raytrace.enabled() && !hits(mc,target,rotation,options.range.number(),throughWalls()))return;
+            if(!options.raytrace.enabled() && !throughWalls() && blocked(mc,nearest(mc,target),target))return;
             ua.mardexx.retard.player.FakeLag.beforeAuraAttack();
             performingAttack=true;
             if(owner.isUsingItem())mc.gameMode.releaseUsingItem(owner);
@@ -267,7 +274,7 @@ public final class AttackAura {
         } else if(entity instanceof Villager) {if(!options.villagers.enabled())return false;}
         else if(entity instanceof Mob && !options.mobs.enabled())return false;
         var point=rotations.point(mc,entity,detection(),options.aim.value(),throughWalls());
-        return mc.player.getEyePosition().distanceTo(point)<=detection() && (throughWalls() || !blocked(mc,point,entity));
+        return point!=null && mc.player.getEyePosition().distanceTo(point)<=detection() && (throughWalls() || !blocked(mc,point,entity));
     }
     private static double priority(Minecraft mc,LivingEntity entity) {
         return switch(options.priority.value()) {

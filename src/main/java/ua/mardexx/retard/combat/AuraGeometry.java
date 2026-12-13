@@ -30,6 +30,14 @@ final class AuraGeometry {
                 (float)-Math.toDegrees(Math.atan2(delta.y,Math.hypot(delta.x,delta.z))));
     }
     static Vec3 nearest(Minecraft mc,Entity entity) {return nearest(mc.player.getEyePosition(),entity.getBoundingBox().deflate(.01));}
+    static Vec3 closestHittable(Minecraft mc,LivingEntity target,double range,boolean throughWalls) {
+        var eye=mc.player.getEyePosition();
+        // Small inset keeps the endpoint inside the collision box instead of on a numerical edge.
+        var box=target.getBoundingBox();
+        double inset=Math.min(.001,Math.min(box.getXsize(),Math.min(box.getYsize(),box.getZsize()))*.1);
+        return ClosestHitboxPoint.find(eye,box.deflate(inset),range,
+            point->(throughWalls || !blocked(mc,point,target)) && hits(mc,target,rotation(eye,point),range,throughWalls));
+    }
     static Vec3 nearest(Vec3 eye,AABB box) {
         return new Vec3(Mth.clamp(eye.x,box.minX,box.maxX),Mth.clamp(eye.y,box.minY,box.maxY),Mth.clamp(eye.z,box.minZ,box.maxZ));
     }
@@ -44,7 +52,7 @@ final class AuraGeometry {
         var eye=mc.player.getEyePosition();var direction=Vec3.directionFromRotation(aim.pitch,aim.yaw);
         var end=eye.add(direction.scale(range));
         var hit=ProjectileUtil.getEntityHitResult(mc.player,eye,end,new AABB(eye,eye).expandTowards(direction.scale(range)).inflate(1),
-                entity->entity==target && !entity.isSpectator() && entity.isPickable(),range*range);
+                entity->entity!=mc.player.getVehicle() && !entity.isSpectator() && entity.isPickable(),range*range);
         if(hit==null || hit.getEntity()!=target)return false;
         if(throughWalls)return true;
         var block=AuraWalls.clip(mc,eye,end,ClipContext.Block.OUTLINE);

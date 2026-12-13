@@ -20,6 +20,10 @@ public final class UiFont {
     public static UiFont regular(int size) { return get("sf_regular",size); }
     public static UiFont medium(int size) { return get("sf_medium",size); }
     public static UiFont bold(int size) {return get("sf_bold",size);}
+    public static UiFont catlean(boolean bold) {
+        String family=bold?"catlean_bold":"catlean_medium";int size=bold?16:15;
+        return fonts.computeIfAbsent(family+"_smooth"+size,k->new UiFont(family,size,true));
+    }
     public static UiFont smoothBold(int size) {
         return fonts.computeIfAbsent("sf_bold_smooth"+size,k->new UiFont("sf_bold",size,true));
     }

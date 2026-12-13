@@ -27,6 +27,7 @@ abstract class KeyboardMixin {
 abstract class MouseMixin {
     @Inject(method="onButton",at=@At("HEAD"),cancellable=true)
     private void mardexx$press(long window,MouseButtonInfo button,int action,CallbackInfo ci) {
+        if (window == Minecraft.getInstance().getWindow().handle() && ua.mardexx.retard.visual.TagsFeature.onMouse(button.button(),action)) { ci.cancel(); return; }
         if (window == Minecraft.getInstance().getWindow().handle() && MardexxClient.input(button.button(),action)) ci.cancel();
     }
 }

@@ -28,7 +28,7 @@ public final class DiscordActivity {
     private static Path configPath;
 
     public static final class Settings {
-        public String applicationId="";
+        public String applicationId="1581788762470355096";
         public String largeImageKey="logo";
         public String details="MardexxRetard | Minecraft 1.21.11";
     }

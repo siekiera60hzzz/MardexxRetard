@@ -30,6 +30,9 @@ public final class FakeLagPortCheck {
             require((boolean)enqueue.invoke(instance,overflow,overflow.getPacket(),limit),"Full queue requests flush");
             require(!overflow.cancelled() && queue.size()==limit,"Triggering packet is not lost or queued twice");
         }
+        var changedWorld=FakeLag.class.getDeclaredMethod("worldChanged");changedWorld.setAccessible(true);
+        changedWorld.invoke(instance);
+        require(queue.isEmpty(),"World changes discard stale packets instead of flushing them");
         queue.clear();
         var visibility=new LagGhostVisibility();
         require(visibility.sample(false,false,0)==0,"No ghost before buffering");

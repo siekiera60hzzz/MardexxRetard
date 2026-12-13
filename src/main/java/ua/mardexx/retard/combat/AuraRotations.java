@@ -12,9 +12,11 @@ final class AuraRotations {
     private int holyTicks,snapTicks;
     private boolean snapPitchReset;
     private int minimumAttackTicks=10;
+    private boolean closestHitbox;
     private final SpookyAim spooky=new SpookyAim();
     private final AuraPolarRotation polar=new AuraPolarRotation();
     void configure(Minecraft mc,AttackAura.Options options,int sinceHit,int minimumTicks,Rotation previous) {
+        closestHitbox=options.aimPoint.value().equals("Closest hitbox");
         minimumAttackTicks=ua.mardexx.retard.misc.MiscModules.scaledAttackTicks(minimumTicks);
         if(options.aim.value().equals("Spooky"))spooky.configure(mc,options,sinceHit,minimumTicks,previous);
     }
@@ -24,6 +26,7 @@ final class AuraRotations {
     }
     void reset() {holyTicks=snapTicks=0;snapPitchReset=false;spooky.reset();polar.reset();}
     Vec3 point(Minecraft mc,LivingEntity target,double range,String mode,boolean throughWalls) {
+        if(closestHitbox)return closestHittable(mc,target,range,throughWalls);
         return switch(mode) {
             case "Polar" -> nearest(mc,target);
             case "Spooky" -> spooky.point(target,range);
@@ -35,17 +38,29 @@ final class AuraRotations {
         };
     }
     Rotation rotate(Minecraft mc,LivingEntity target,double range,boolean attacking,AttackAura.Options o,int sinceHit,Rotation previous) {
-        if(o.aim.value().equals("Spooky"))return spooky.rotate(target,range,attacking,previous==null?camera(mc):previous);
-        var camera=camera(mc);var base=previous==null?camera:previous;var point=point(mc,target,range,o.aim.value(),o.walls.enabled());
+        boolean throughWalls=o.walls.enabled() && !o.aim.value().equals("HolyWorld");
+        Vec3 closest=closestHitbox?closestHittable(mc,target,range,throughWalls):null;
+        if(closestHitbox && closest==null)return previous==null?camera(mc):previous;
+        if(o.aim.value().equals("Spooky")) {
+            var result=spooky.rotate(target,range,attacking,previous==null?camera(mc):previous);
+            if(closestHitbox) {
+                var original=rotation(mc.player.getEyePosition(),spooky.point(target,range));
+                var closestRotation=rotation(mc.player.getEyePosition(),closest);
+                var adjustment=closestRotation.delta(original);
+                result=result.add(adjustment.yaw(),adjustment.pitch()).normalized(mc,previous==null?camera(mc):previous);
+            }
+            return result;
+        }
+        var camera=camera(mc);var base=previous==null?camera:previous;var point=closestHitbox?closest:point(mc,target,range,o.aim.value(),throughWalls);
         var desired=rotation(mc.player.getEyePosition(),point);var delta=desired.delta(base);
         var random=ThreadLocalRandom.current();
         switch(o.aim.value()) {
             case "Polar":
-                var polarDelta=rotation(mc.player.getEyePosition(),polar.point(mc,target)).delta(base);
+                var polarDelta=rotation(mc.player.getEyePosition(),closestHitbox?closest:polar.point(mc,target)).delta(base);
                 int estimatedTicks=Mth.clamp(Math.max((int)Math.ceil(Math.abs(polarDelta.yaw())/95),(int)Math.ceil(Math.abs(polarDelta.pitch())/7))+2,6,12);
                 boolean snapReady=attacking || minimumAttackTicks-sinceHit<=estimatedTicks;
                 boolean cooldownReady=sinceHit>=minimumAttackTicks && mc.player.getAttackStrengthScale(.5f)>.9f;
-                return polar.rotate(mc,target,base,camera,o.range.number(),snapReady,cooldownReady);
+                return polar.rotate(mc,target,base,camera,o.range.number(),snapReady,cooldownReady,closestHitbox?closest:null);
             case "HVH":
                 boolean attackWindow=attacking || sinceHit>=minimumAttackTicks-1 && mc.player.getAttackStrengthScale(1.5f)>.9f;
                 return AuraHvhRotation.nextAngle(base,desired,attackWindow,System.currentTimeMillis()).normalized(mc,base);
@@ -58,7 +73,7 @@ final class AuraRotations {
                 float yawLimit=(float)(Math.abs(delta.yaw()/length)*360),pitchLimit=(float)(Math.abs(delta.pitch()/length)*360);
                 return base.add(Mth.clamp(delta.yaw(),-yawLimit,yawLimit),Mth.clamp(delta.pitch(),-pitchLimit,pitchLimit)).normalized(mc,base);
             case "Matrix/Vulcan":
-                if(attacking){desired=rotation(mc.player.getEyePosition(),nearest(mc,target));delta=desired.delta(base);}
+                if(attacking){desired=rotation(mc.player.getEyePosition(),closestHitbox?closest:nearest(mc,target));delta=desired.delta(base);}
                 double length2=Math.hypot(delta.yaw(),delta.pitch()),speed=Math.min(length2,45);
                 if(!attacking && speed>=3)speed*=Math.pow(mc.player.getAttackStrengthScale(3),random.nextDouble(3,6));
                 if(length2==0)return base;
