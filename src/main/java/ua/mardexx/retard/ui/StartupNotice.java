@@ -15,6 +15,7 @@ public final class StartupNotice extends Screen {
     private static final String COMMUNITY="Właściciela MotiveWare";
     private static final String VERSION="Minecraft 1.21.11";
     private static final String LINK="dc.gg/motiveware";
+    private static final String[] LINES={TITLE,AUTHOR,COMMUNITY,VERSION,LINK};
     private static final long DURATION_MS=5000;
     private final Screen next;
     private long shownAt=-1;
@@ -50,20 +51,13 @@ public final class StartupNotice extends Screen {
         if(shownAt<0 && Minecraft.getInstance().getOverlay()==null) {
             shownAt=Util.getMillis();
         }
-        var titleFont=UiFont.bold(28);
-        var authorFont=UiFont.medium(18);
-        var detailFont=UiFont.medium(14);
-        var linkFont=UiFont.medium(20);
-        float widest=Math.max(titleFont.width(TITLE),linkFont.width(LINK));
-        widest=Math.max(widest,Math.max(authorFont.width(AUTHOR),detailFont.width(COMMUNITY)));
-        float scale=Math.min(1.5f,Math.max(.1f,width*.84f/Math.max(1,widest)));
+        int widest=0;
+        for(String line:LINES)widest=Math.max(widest,font.width(line));
+        float scale=Math.min(3f,Math.max(.1f,width*.84f/Math.max(1,widest)));
         g.pose().pushMatrix();g.pose().translate(width/2f,height/2f);g.pose().scale(scale,scale);
-        titleFont.centered(g,TITLE,0,-64,0xfff0f4ff);
-        g.fill(-28,-27,28,-26,0xff659bff);
-        authorFont.centered(g,AUTHOR,0,-12,0xffe1e7f2);
-        detailFont.centered(g,COMMUNITY,0,11,0xffa5b1c8);
-        detailFont.centered(g,VERSION,0,42,0xff8795ad);
-        linkFont.centered(g,LINK,0,64,0xff86b7ff);
+        int top=-(LINES.length-1)*7-4;
+        for(int i=0;i<LINES.length;i++)
+            g.drawString(font,LINES[i],-font.width(LINES[i])/2,top+i*14,0xffffffff,true);
         g.pose().popMatrix();
     }
 }
