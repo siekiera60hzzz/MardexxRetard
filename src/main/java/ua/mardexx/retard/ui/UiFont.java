@@ -20,6 +20,9 @@ public final class UiFont {
     public static UiFont regular(int size) { return get("sf_regular",size); }
     public static UiFont medium(int size) { return get("sf_medium",size); }
     public static UiFont bold(int size) {return get("sf_bold",size);}
+    public static UiFont smoothBold(int size) {
+        return fonts.computeIfAbsent("sf_bold_smooth"+size,k->new UiFont("sf_bold",size,true));
+    }
     public static UiFont icons(int size) { return get("icons",size); }
     public static UiFont waypoints(int size) {return get("waypoint_icons",size);}
     private static UiFont get(String family,int size) {
@@ -30,7 +33,10 @@ public final class UiFont {
     private final Identifier texture;
     private final int side;
     private UiFont(String family,int size) {
-        this.side = size >= 30 ? 1024 : size >= 20 ? 768 : 512;
+        this(family,size,false);
+    }
+    private UiFont(String family,int size,boolean smooth) {
+        this.side = size >= 60 ? 2048 : size >= 30 ? 1024 : size >= 20 ? 768 : 512;
         var canvas=new BufferedImage(side,side,BufferedImage.TYPE_INT_ARGB);
         var graphics=canvas.createGraphics();
         try(var in=UiFont.class.getResourceAsStream("/assets/mardexx/fonts/"+family+".ttf")) {
@@ -43,7 +49,7 @@ public final class UiFont {
             int x=0,y=0,row=0;
             for(int c=32;c<=0x221e;c++) {
                 if(family.equals("waypoint_icons") && c>126)continue;
-                if(c>126 && (c<0x400 || c>0x45f) && c!=0x00a9 && c!=0x2026 && c!=0x2116 && c!=0x221e) continue;
+                if(c>126 && (c<0x400 || c>0x45f) && "ĄąĆćĘęŁłŃńÓóŚśŹźŻż".indexOf(c)<0 && c!=0x00a9 && c!=0x2026 && c!=0x2116 && c!=0x221e) continue;
                 String text=Character.toString(c);
                 var bounds=metrics.getStringBounds(text,graphics).getBounds();
                 int w=bounds.width+8,h=bounds.height;
@@ -59,9 +65,9 @@ public final class UiFont {
         finally { graphics.dispose(); }
         var image=new NativeImage(side,side,false);
         for(int y=0;y<side;y++) for(int x=0;x<side;x++) image.setPixel(x,y,canvas.getRGB(x,y));
-        texture=Identifier.fromNamespaceAndPath("mardexx","ui/"+family+size);
+        texture=Identifier.fromNamespaceAndPath("mardexx","ui/"+family+size+(smooth?"_smooth":""));
         // The original uploads its glyph atlas without linear filtering.
-        Minecraft.getInstance().getTextureManager().register(texture,new DynamicTexture(()->texture.toString(),image));
+        Minecraft.getInstance().getTextureManager().register(texture,smooth?new UiTexture(texture.toString(),image):new DynamicTexture(()->texture.toString(),image));
     }
     private Glyph glyph(char c) { return glyphs.getOrDefault((int)c,glyphs.get((int)'?')); }
     public float width(String text) {

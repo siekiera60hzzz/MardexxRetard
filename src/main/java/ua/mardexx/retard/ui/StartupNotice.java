@@ -53,18 +53,15 @@ public final class StartupNotice extends Screen {
         long elapsed=shownAt<0?0:Util.getMillis()-shownAt;
         float visibility=smooth(Math.min(elapsed/350f,(DURATION_MS-elapsed)/350f));
         g.fill(0,0,width,height,Math.round(217*visibility)<<24);
-        var noticeFont=UiFont.bold(36);
+        var noticeFont=UiFont.smoothBold(72);
         float widest=0;
         for(String line:LINES)widest=Math.max(widest,noticeFont.width(line));
-        // Match the old block's width, then reduce it by the requested 20 percent.
-        int originalWidth=0;
-        for(String line:LINES)originalWidth=Math.max(originalWidth,font.width(line));
-        float originalScale=Math.min(3f,Math.max(.1f,width*.84f/Math.max(1,originalWidth)));
-        float scale=originalWidth*originalScale*.8f/Math.max(1,widest);
+        // Keep the wide layout; render a larger atlas downscaled for clean edges.
+        float scale=width*.84f/Math.max(1,widest);
         g.pose().pushMatrix();
         g.pose().translate(width/2f,height/2f+8*(1-visibility));
-        g.pose().scale(scale,scale);
-        float spacing=44,top=-(LINES.length-1)*spacing/2-18;
+        g.pose().scale(scale,scale*.8f);
+        float spacing=88,top=-(LINES.length-1)*spacing/2-36;
         try(var opacity=UiOpacity.push(visibility)) {
             for(int i=0;i<LINES.length;i++)
                 noticeFont.centered(g,LINES[i],0,top+i*spacing,0xffffffff);
