@@ -1,6 +1,7 @@
 package ua.mardexx.retard.misc;
 
 import com.sun.jna.Library;
+import com.sun.jna.Callback;
 import com.sun.jna.Native;
 import com.sun.jna.Pointer;
 import com.sun.jna.Structure;
@@ -30,8 +31,12 @@ public interface DiscordNative extends Library {
 
     @Structure.FieldOrder({"ready","disconnected","errored","joinGame","spectateGame","joinRequest"})
     class Handlers extends Structure {
-        public Pointer ready,disconnected,errored,joinGame,spectateGame,joinRequest;
+        public ReadyCallback ready;
+        public StatusCallback disconnected,errored;
+        public Pointer joinGame,spectateGame,joinRequest;
     }
+    interface ReadyCallback extends Callback { void invoke(Pointer user); }
+    interface StatusCallback extends Callback { void invoke(int code,String message); }
 
     @Structure.FieldOrder({"state","details","startTimestamp","endTimestamp","largeImageKey","largeImageText",
             "smallImageKey","smallImageText","partyId","partySize","partyMax","matchSecret","joinSecret","spectateSecret","instance"})

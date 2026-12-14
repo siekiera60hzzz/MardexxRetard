@@ -67,6 +67,7 @@ final class TargetInfo {
         health=healthMotion.value(ratio(resolvedHp,shown.getMaxHealth()));
         absorption=absorptionMotion.value(Math.clamp(shown.getAbsorptionAmount()/32,0,1));
         float x=HudLayout.x("target",425,100),y=HudLayout.y("target",270,38);
+        try(var panel=HudLayout.panel(g,"target",x,y)) {
         int alpha=(int)(255*visibility);
         g.pose().pushMatrix();
         UiShapes.window(g,x,y,100,38,8,tint(HudStyle.background("targetInfo"),alpha),0,visibility);
@@ -110,6 +111,7 @@ final class TargetInfo {
         }
         g.pose().popMatrix();
         HudLayout.bounds("target",x,y,100,38);
+        }
     }
     private static float ratio(float health,float max) {return Math.clamp(health/Math.max(.000001f,Math.max(health,max)),0,1);}
     private static int tint(int rgb,int alpha) {return ((alpha*(rgb>>>24)/255)<<24)|(rgb&0xffffff);}

@@ -41,7 +41,10 @@ abstract class AuraClientTickMixin {
     @Inject(method="tick",at=@At(value="INVOKE",target="Lnet/minecraft/client/multiplayer/ClientLevel;tickEntities()V"))
     private void mardexx$combatPhase(CallbackInfo ci) {
         var mc=net.minecraft.client.Minecraft.getInstance();
-        if(mc.player!=null)AttackAura.tick(mc.player);
+        if(mc.player!=null){
+            AttackAura.tick(mc.player);
+            ua.mardexx.retard.combat.CombatModules.updateVelocityJumpReset(mc.player);
+        }
     }
 }
 

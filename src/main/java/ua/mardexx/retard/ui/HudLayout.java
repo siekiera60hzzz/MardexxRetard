@@ -11,6 +11,23 @@ import net.minecraft.util.Util;
 import ua.mardexx.retard.Modules;
 
 final class HudLayout {
+    private static final Map<String,Modules.Option> scales=new LinkedHashMap<>();
+    private static float panelScale=1,anchorX,anchorY;
+    private static Modules.Option slider;
+    static float detailScale(){return panelScale;}
+    private static Modules.Option scaleOption(String id) {
+        return scales.computeIfAbsent(id,key->Modules.get("Interface").number("window.scale."+key,"Scale",1,1,5,.05).visibleWhen(()->false));
+    }
+    static float elementScale(String id){return (float)scaleOption(id).number();}
+    static final class Panel implements AutoCloseable {
+        private final net.minecraft.client.gui.GuiGraphics g;
+        Panel(net.minecraft.client.gui.GuiGraphics g,String id,float x,float y){
+            this.g=g;panelScale=elementScale(id);anchorX=x;anchorY=y;
+            g.pose().pushMatrix();g.pose().translate(x,y);g.pose().scale(panelScale,panelScale);g.pose().translate(-x,-y);
+        }
+        public void close(){g.pose().popMatrix();panelScale=1;}
+    }
+    static Panel panel(net.minecraft.client.gui.GuiGraphics g,String id,float x,float y){return new Panel(g,id,x,y);}
     private record Rect(float x,float y,float w,float h,long frame) {
         boolean contains(double px,double py) {return px>=x && py>=y && px<x+w && py<y+h;}
     }
@@ -23,6 +40,7 @@ final class HudLayout {
     private static final Map<Modules.Option,UiAnimation> switches=new java.util.HashMap<>();
     private static final Map<String,UiAnimation> chipStates=new java.util.HashMap<>(), chipHovers=new java.util.HashMap<>();
     private static float controlHeight(Modules.Option option) {
+        if(option.isNumber())return 22;
         if(isCompact(option) || !option.choices().isEmpty())return 22;
         return option.key().endsWith(".transparent")?8:10;
     }
@@ -41,8 +59,9 @@ final class HudLayout {
             default -> option.label();
         };
     }
-    private static float scale() {return 2f/Minecraft.getInstance().getWindow().getGuiScale();}
+    private static float scale() {return MardexxHud.renderScale();}
     static void init() {
+        for(String id:List.of("logo","totems","target","staffOnline","armor","notification","cooldowns","potions","hotkeys","itemHotkeys","inventory"))scaleOption(id);
         ScreenEvents.AFTER_INIT.register((mc,screen,width,height)->{
             if(!(screen instanceof ChatScreen)) return;
             menu=List.of();
@@ -53,7 +72,10 @@ final class HudLayout {
                         float top=menuY+3.5f;
                         for(var option:menu) {
                             if(y>=top && y<top+controlHeight(option)) {
-                                if(!choices(option).isEmpty()) {
+                                if(option.isNumber() && event.button()==0) {
+                                    slider=option;slider.setFraction((x-menuX-4)/(menuWidth-8));
+                                    s.setDragging(true);
+                                } else if(!choices(option).isEmpty()) {
                                     if(y>=top+10) {
                                         float chipX=menuX+3.5f;
                                         for(String choice:choices(option)) {
@@ -89,6 +111,7 @@ final class HudLayout {
                         };
                         var options=new java.util.ArrayList<>(Modules.get("Interface").options().stream().filter(o->o.key().startsWith(prefix)).toList());
                         options.sort(java.util.Comparator.comparingInt(o->o.key().endsWith(".transparent")?2:isCompact(o)?1:0));
+                        options.add(0,scaleOption(entry.getKey()));
                         menu=List.copyOf(options);
                         menuAppearance=new UiAnimation(false,true,200);switches.clear();
                         for(var option:menu)if(option.isBoolean())switches.put(option,UiAnimation.out(option.enabled(),200));
@@ -114,14 +137,17 @@ final class HudLayout {
                 return true;
             });
             ScreenMouseEvents.allowMouseDrag(screen).register((s,event,dx,dy)->{
+                if(slider!=null){slider.setFraction((event.x()/scale()-menuX-4)/(menuWidth-8));return false;}
                 if(dragging==null) return true;
                 var rect=bounds.get(dragging);
+                if(rect==null){finish();return false;}
                 float x=Math.clamp((float)(event.x()/scale())-grabX,0,Math.max(0,s.width/scale()-rect.w));
                 float y=Math.clamp((float)(event.y()/scale())-grabY,0,Math.max(0,s.height/scale()-rect.h));
                 UiState.put("hud."+dragging,x,y);
                 return false;
             });
             ScreenMouseEvents.allowMouseRelease(screen).register((s,event)->{
+                if(slider!=null){slider=null;s.setDragging(false);return false;}
                 if(dragging==null) return true;
                 finish();s.setDragging(false);return false;
             });
@@ -161,6 +187,13 @@ final class HudLayout {
                         float amount=switches.computeIfAbsent(option,o->UiAnimation.out(o.enabled(),200)).value(option.enabled());
                         UiShapes.box(g,sx,top+.5f,15,7,3.5f,UiAnimation.blend(UiShapes.FIELD,UiShapes.ACTIVE,amount),UiShapes.OUTLINE);
                         UiShapes.box(g,sx+1+8*amount,top+1.5f,5,5,2.5f,UiShapes.TEXT,0);
+                    } else if(option.isNumber()) {
+                        String value=String.format(java.util.Locale.ROOT,"%.2fx",option.number());
+                        font.draw(g,value,menuX+menuWidth-font.width(value)-3.5f,top,UiShapes.ACCENT);
+                        float sw=menuWidth-8,amount=(float)option.fraction();
+                        UiShapes.box(g,menuX+4,top+14,sw,3,1.5f,UiShapes.FIELD,0);
+                        UiShapes.box(g,menuX+4,top+14,sw*amount,3,1.5f,UiShapes.ACCENT,0);
+                        UiShapes.box(g,menuX+2+sw*amount,top+12,5,7,2,UiShapes.TEXT,0);
                     } else font.draw(g,option.value(),menuX+menuWidth-font.width(option.value())-3.5f,top,UiShapes.ACCENT);
                     top+=controlHeight(option);
                 }
@@ -171,20 +204,21 @@ final class HudLayout {
         });
     }
     private static void finish() {
+        slider=null;
         if(dragging!=null) {dragging=null;UiState.save();}
     }
     static float x(String id,float fallback,float width) {
         float screen=Minecraft.getInstance().getWindow().getGuiScaledWidth()/scale();
         if(id.equals("logo"))return fallback;
-        return Math.clamp(UiState.read("hud."+id,"x",fallback),0,Math.max(0,screen-width));
+        return Math.clamp(UiState.read("hud."+id,"x",fallback),0,Math.max(0,screen-width*elementScale(id)));
     }
     static float y(String id,float fallback,float height) {
         float screen=Minecraft.getInstance().getWindow().getGuiScaledHeight()/scale();
         if(id.equals("logo"))return fallback;
-        return Math.clamp(UiState.read("hud."+id,"y",fallback),0,Math.max(0,screen-height));
+        return Math.clamp(UiState.read("hud."+id,"y",fallback),0,Math.max(0,screen-height*elementScale(id)));
     }
     static void bounds(String id,float x,float y,float w,float h) {
-        bounds.put(id,new Rect(x,y,w,h,Util.getMillis()));
+        bounds.put(id,new Rect(anchorX+(x-anchorX)*panelScale,anchorY+(y-anchorY)*panelScale,w*panelScale,h*panelScale,Util.getMillis()));
     }
     static void beginFrame() {bounds.clear();}
     private HudLayout() {}

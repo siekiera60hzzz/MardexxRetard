@@ -22,6 +22,9 @@ public final class DiscordActivity {
     private static DiscordNative nativeRpc;
     private static final DiscordNative.Handlers handlers=new DiscordNative.Handlers();
     private static boolean running,warned;
+    private static boolean connected;
+    private static long lastPublishedNanos;
+    private static final long REFRESH_NANOS=TimeUnit.SECONDS.toNanos(15);
     private static Settings settings;
     private static final long startedAt=System.currentTimeMillis()/1000;
     private static String lastState="";
@@ -34,6 +37,10 @@ public final class DiscordActivity {
     }
 
     public static void init() {
+        var log=org.slf4j.LoggerFactory.getLogger("MardexxRetard");
+        handlers.ready=user->{connected=true;lastState="";lastPublishedNanos=0;log.info("Discord RPC connected");};
+        handlers.disconnected=(code,message)->{connected=false;lastState="";lastPublishedNanos=0;log.warn("Discord RPC disconnected ({}): {}",code,message);};
+        handlers.errored=(code,message)->log.warn("Discord RPC error ({}): {}",code,message);
         configPath=FabricLoader.getInstance().getConfigDir().resolve("mardexx-discord-rpc.json");
         ClientTickEvents.END_CLIENT_TICK.register(mc->{
             String state;
@@ -82,17 +89,18 @@ public final class DiscordActivity {
                 }
                 if(nativeRpc==null)nativeRpc=DiscordNative.load();
                 handlers.write();nativeRpc.Discord_Initialize(settings.applicationId,handlers,0,null);
-                running=true;lastState="";warned=false;
+                running=true;connected=false;lastState="";lastPublishedNanos=0;warned=false;
             }
             nativeRpc.Discord_RunCallbacks();
-            if(!current.state().equals(lastState)) {
+            long now=System.nanoTime();
+            if(connected && (!current.state().equals(lastState) || lastPublishedNanos==0 || now-lastPublishedNanos>=REFRESH_NANOS)) {
                 var presence=new DiscordNative.Presence();
                 presence.details=settings.details;
                 presence.state=current.state().length()>120?current.state().substring(0,120):current.state();
                 presence.startTimestamp=startedAt;
                 presence.largeImageKey=settings.largeImageKey;
                 presence.largeImageText="MardexxRetard Client • Minecraft 1.21.11";
-                presence.write();nativeRpc.Discord_UpdatePresence(presence);lastState=current.state();
+                presence.write();nativeRpc.Discord_UpdatePresence(presence);lastState=current.state();lastPublishedNanos=now;
             }
         } catch(Exception | LinkageError failure) {
             stop();
@@ -102,7 +110,7 @@ public final class DiscordActivity {
 
     private static void stop() {
         if(!running)return;
-        running=false;lastState="";
+        running=false;connected=false;lastState="";lastPublishedNanos=0;
         try{nativeRpc.Discord_ClearPresence();}finally{nativeRpc.Discord_Shutdown();}
     }
     private DiscordActivity() {}

@@ -26,6 +26,9 @@ final class TagsSmokeCheck {
                 check(TagsFeature.roundedHealth(2.35f).equals("2.4"),"Decimal half-up health rounding");
                 check(TagsFeature.duration(1220).equals("1:01"),"Potion duration");
                 if(frames==0) {
+                    Class<?> local=Class.forName("net.minecraft.client.player.LocalPlayer");
+                    if(!ua.mardexx.retard.combat.mixin.AuraPlayerAccess.class.isAssignableFrom(local))throw new AssertionError("Reported position/rotation accessor mixin is missing");
+                    System.out.println("AURA_REPORTED_STATE_MIXIN_PASS");
                     int options=Modules.get("Tags").allOptions().size();
                     check(options>=20,"CatLean settings registered");
                     check(Modules.get("Tags").allOptions().stream().noneMatch(o->o.label().equals("Show last position")),"Legacy settings removed");

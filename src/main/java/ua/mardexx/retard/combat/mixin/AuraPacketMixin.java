@@ -15,7 +15,6 @@ abstract class AuraPacketMixin {
         Connection self = (Connection)(Object)this;
         var mc=net.minecraft.client.Minecraft.getInstance();
         if(mc.getConnection()!=null && mc.getConnection().getConnection()==self && ua.mardexx.retard.player.FakeLag.intercept(packet)){ci.cancel();return;}
-        if(CombatModules.interceptOutbound(self,packet,listener,flush)){ci.cancel();return;}
         if(packet instanceof net.minecraft.network.protocol.game.ServerboundMovePlayerPacket && !ua.mardexx.retard.player.FakeLag.replaying())
             ua.mardexx.retard.combat.CombatPacketPhase.movementSent();
     }

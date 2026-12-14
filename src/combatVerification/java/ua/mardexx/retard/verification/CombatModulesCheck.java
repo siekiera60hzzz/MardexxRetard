@@ -101,8 +101,7 @@ public final class CombatModulesCheck {
                 mc.player.position(), 2.0f, 0, Optional.of(new Vec3(0.4, 0.5, 0.0)),
                 ParticleTypes.EXPLOSION, Holder.direct(SoundEvents.GENERIC_EXPLODE.value()), WeightedList.of());
             check(CombatModules.onExplodeKnockback(expPkt), "NoVelocity Normal cancels explosion knockback");
-            opt("NoVelocity", "type").select("Grim 3");
-            check(CombatModules.onVelocityPacket(velPkt), "NoVelocity Grim 3 cancels velocity and schedules response");
+            check(opt("NoVelocity", "type").choices().equals(java.util.List.of("Normal","Jump Reset")), "NoVelocity offers Normal and Jump Reset");
             setEnabled("NoVelocity", false);
 
             // 3. AntiBot test

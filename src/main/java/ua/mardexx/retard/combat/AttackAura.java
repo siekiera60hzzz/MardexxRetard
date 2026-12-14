@@ -39,7 +39,7 @@ public final class AttackAura {
         final Modules.Option naked=module.bool("targets.naked","Unarmored",true);
         final Modules.Option targets=module.group("targets","Targets",List.of(players,mobs,villagers,invisibles,naked));
         final Modules.Option priority=module.choice("priorityBy","Prioritize by","All","Distance","Health","Field of view","Armor","All");
-        final Modules.Option aim=module.choice("aimType","Aim type","Grim/Vulcan","Grim/Vulcan","HolyWorld","Matrix/Vulcan","Legit","Spooky","HVH","Polar","Legit Snap","FunTime Snap");
+        final Modules.Option aim=module.choice("aimType","Aim type","Grim/Vulcan","Grim/Vulcan","HVH","Polar","Matrix/Vulcan");
         final Modules.Option correction=module.choice("movementCorrection","Movement correction","Free","Free","Follow","Focused");
         final Modules.Option raytrace=module.bool("raytrace","Raytrace",true);
         final Modules.Option aimPoint=module.choice("aimPoint","Aim point","Default","Default","Closest hitbox");
@@ -152,13 +152,17 @@ public final class AttackAura {
         returning=false;returnTicks=0;slowReturn=false;
         camera=camera(mc);
         int requiredTicks = ua.mardexx.retard.misc.MiscModules.scaledAttackTicks(minimumAttackTicks);
-        boolean ready=sinceHit>=requiredTicks && owner.getAttackStrengthScale(.5f)>.9f && !paused(mc);
+        boolean jumpResetMode=CombatModules.jumpResetActive();
+        float chargeThreshold=jumpResetMode?AuraCooldown.threshold(owner.getMainHandItem().isEmpty(),
+            owner.getMainHandItem().is(ItemTags.AXES) || owner.getMainHandItem().is(ItemTags.SHOVELS)):.9f;
+        int attackInterval=jumpResetMode?0:requiredTicks;
+        boolean ready=AuraCooldown.ready(sinceHit,attackInterval,owner.getAttackStrengthScale(jumpResetMode?1.5f:.5f),chargeThreshold) && !paused(mc);
         boolean crit=requiresCrit(mc) && canCrit(mc);
         // Reference a(): predict the next movement tick and stop at minimumTicks - 1,
         // rather than losing an extra tick after the attack is already available.
         boolean fallingSoon=!owner.onGround() && (owner.fallDistance>0 || (owner.getDeltaMovement().y-.08)*.98<0);
         boolean resetDue=crit && !paused(mc) && fallingSoon
-                && sinceHit>=requiredTicks-1 && owner.getAttackStrengthScale(1.5f)>.9f
+                && sinceHit>=Math.max(0,attackInterval-1) && owner.getAttackStrengthScale(1.5f)>=chargeThreshold
                 && AuraCriticalWindow.withinNextTick(owner.getEyePosition(),owner.getDeltaMovement(),
                     target.getBoundingBox(),target.getDeltaMovement(),options.range.number());
         if(resetDue && owner.isSprinting()){owner.setSprinting(false);stopSprint=true;}
@@ -171,9 +175,14 @@ public final class AttackAura {
         boolean criticalReady=!crit || owner.fallDistance>0 && !owner.onGround() && !reportedSprint
                 && (!options.accuracy.enabled() || owner.getDeltaMovement().y<0);
         attack=ready && criticalReady && ElytraTarget.withinLeadLimit(mc,target);
+        // Publish the attack direction during the preceding movement phase, including
+        // while waiting for a real critical. Do not tie preparation to permission to hit.
+        boolean prepareAim=sinceHit>=Math.max(0,attackInterval-1) && owner.getAttackStrengthScale(jumpResetMode?2.5f:1.5f)>=chargeThreshold && !paused(mc);
+        boolean inReach=owner.getEyePosition().distanceTo(nearest(owner.getEyePosition(),target.getBoundingBox()))<=options.range.number();
+        boolean aimForHit=prepareAim && inReach;
         flightAim=ElytraTarget.active(mc);
-        var next=flightAim?ElytraTarget.rotate(mc,target,attack,rotation):rotations.rotate(mc,target,detection(),options.aim.value().equals("Polar") && attack,options,sinceHit,rotation);
-        if(!flightAim && attack && !options.aim.value().equals("Spooky") && !options.aim.value().equals("Polar"))next=rotations.rotate(mc,target,options.range.number(),true,options,sinceHit,rotation);
+        var next=flightAim?ElytraTarget.rotate(mc,target,aimForHit,rotation):rotations.rotate(mc,target,
+            aimForHit?options.range.number():detection(),aimForHit,options,sinceHit,rotation);
         previousVisual=rotation==null?camera:rotation;
         previousBodyYaw=rotation==null?camera.yaw():bodyYaw;
         rotation=next;
@@ -190,8 +199,21 @@ public final class AttackAura {
             // Reach and visibility remain mandatory even when the directional ray is disabled.
             if(owner.getEyePosition().distanceTo(nearest(owner.getEyePosition(),target.getBoundingBox()))>options.range.number())return;
             if(CombatModules.blocksInteraction(target))return;
-            if(options.raytrace.enabled() && !hits(mc,target,rotation,options.range.number(),throughWalls()))return;
-            if(!options.raytrace.enabled() && !throughWalls() && blocked(mc,nearest(mc,target),target))return;
+            // Reach always uses the reported origin. Direction checking obeys Raytrace.
+            var reported=(ua.mardexx.retard.combat.mixin.AuraPlayerAccess)owner;
+            var serverEye=new Vec3(reported.mardexx$reportedX(),reported.mardexx$reportedY()+owner.getEyeHeight(),reported.mardexx$reportedZ());
+            double serverRange=Math.min(options.range.number(),owner.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE));
+            var serverAim=new Rotation(reported.mardexx$reportedYaw(),reported.mardexx$reportedPitch());
+            if(serverEye.distanceTo(nearest(serverEye,target.getBoundingBox()))>serverRange)return;
+            if(options.raytrace.enabled()) {
+                // One authoritative ray; requiring both old and newly computed aim can
+                // indefinitely postpone a hit against a moving target.
+                if(!AuraRaytrace.hits(serverEye,Vec3.directionFromRotation(serverAim.pitch(),serverAim.yaw()),serverRange,target.getBoundingBox(),
+                    throughWalls()?null:entry->AuraWalls.clip(mc,serverEye,entry,net.minecraft.world.level.ClipContext.Block.COLLIDER)))return;
+            } else if(!throughWalls()) {
+                var point=rotations.point(mc,target,serverRange,options.aim.value(),false);
+                if(point==null || blocked(mc,point,target))return;
+            }
             ua.mardexx.retard.player.FakeLag.beforeAuraAttack();
             performingAttack=true;
             if(owner.isUsingItem())mc.gameMode.releaseUsingItem(owner);

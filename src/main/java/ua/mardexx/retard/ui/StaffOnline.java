@@ -125,6 +125,7 @@ public final class StaffOnline {
         }
         float width=widthMotion.value(desiredWidth);
         float x=HudLayout.x("staffOnline",544.5f,width),y=HudLayout.y("staffOnline",97.5f,height);
+        try(var panel=HudLayout.panel(g,"staffOnline",x,y)) {
         try(var layer=UiOpacity.push(visibility)) {
         UiShapes.header(g,"Staff online","O",x,y,width,HudStyle.transparent("staffOnline"));
         float top=y+16;
@@ -149,6 +150,7 @@ public final class StaffOnline {
         }
         }
         HudLayout.bounds("staffOnline",x,y,width,height);
+        }
     }
     private static void command(Minecraft mc,String[] args) {
         if(mc.player==null) return;

@@ -140,6 +140,7 @@ final class HudPanels {
         float splitOffset=iconsCol?13:rightCol;
         float width=table.width.value(desiredWidth);
         float x=HudLayout.x(id,defaultX,width),y=HudLayout.y(id,defaultY,height);
+        try(var panel=HudLayout.panel(g,id,x,y)) {
         try(var layer=UiOpacity.push(visibility)) {
         header(g,title,x,y,width,transparent);
         float rowY=y+16;
@@ -162,6 +163,7 @@ final class HudPanels {
         }
         }
         HudLayout.bounds(id,x,y,width,height);
+        }
     }
     private static void header(GuiGraphics g,String title,float x,float y,float width,boolean transparent) {
         String icon=switch(title) {
@@ -174,6 +176,7 @@ final class HudPanels {
     }
     private static void inventory(GuiGraphics g,Minecraft mc) {
         float x=HudLayout.x("inventory",787.5f,144),y=HudLayout.y("inventory",103,65);
+        try(var panel=HudLayout.panel(g,"inventory",x,y)) {
         boolean transparent=INVENTORY_CLEAR.enabled();
         header(g,"Inventory",x,y,144,transparent);
         for(int row=0;row<3;row++) {
@@ -195,6 +198,7 @@ final class HudPanels {
             }
         }
         HudLayout.bounds("inventory",x,y,144,65);
+        }
     }
     private HudPanels() {}
 }

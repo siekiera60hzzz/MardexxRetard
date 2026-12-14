@@ -47,6 +47,7 @@ public class CombatCheck implements ClientModInitializer {
  static void enabled(boolean value){var m=Modules.get("AttackAura");if(m.enabled()!=value)m.toggle();}
  void advance(){stage++;at=tick;}
  public void onInitializeClient(){
+  if(System.getProperty("mardexx.verification.focus","").equals("hud_scale")){ua.mardexx.retard.ui.HudScaleSmokeCheck.init();return;}
   if(System.getProperty("mardexx.verification.focus","").equals("tags_smoke")){TagsSmokeCheck.init();return;}
   if(System.getProperty("mardexx.verification.focus","").equals("fakelag_smoke")){FakeLagSmokeCheck.init();return;}
   System.out.println("COMBAT_FIXTURE_LOADED");enabled(false);

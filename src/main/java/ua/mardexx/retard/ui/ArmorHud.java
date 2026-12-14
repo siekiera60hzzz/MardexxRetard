@@ -16,6 +16,7 @@ final class ArmorHud {
         for(var slot:SLOTS)if(!mc.player.getItemBySlot(slot).isEmpty())equipped=true;
         if(!equipped && !(mc.screen instanceof ChatScreen))return;
         float x=HudLayout.x("armor",2,76),y=HudLayout.y("armor",190,24);
+        try(var panel=HudLayout.panel(g,"armor",x,y)) {
         UiShapes.window(g,x,y,76,24,4,HudStyle.background("armor"),0);
         for(int i=0;i<SLOTS.length;i++) {
             var item=mc.player.getItemBySlot(SLOTS[i]);
@@ -26,6 +27,7 @@ final class ArmorHud {
             if(durability>0)UiShapes.box(g,left,y+17.5f,16*durability,3,.2f,UiShapes.ACCENT,0);
         }
         HudLayout.bounds("armor",x,y,76,24);
+        }
     }
     private ArmorHud() {}
 }

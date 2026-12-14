@@ -17,6 +17,8 @@ public final class MardexxHud {
     private record Field(String icon,String value) {}
     private static final DateTimeFormatter CLOCK=DateTimeFormatter.ofPattern("HH:mm:ss");
     private static final Modules.Entry MODULE=Modules.implement("Interface");
+    public static float hudScale() {return 1;}
+    public static float renderScale() {return 2f/Minecraft.getInstance().getWindow().getGuiScale()*hudScale();}
     private static final Modules.Option LOGO=MODULE.bool("windows.logo","Logo",true);
     private static final Modules.Option COMPACT=MODULE.bool("window.logo.logo","Compact logo",false);
     private static final Modules.Option LOGIN=MODULE.bool("window.logo.login","Username",true);
@@ -49,7 +51,7 @@ public final class MardexxHud {
             var mc=Minecraft.getInstance();
             if(!MODULE.enabled() || mc.player==null || mc.level==null || mc.options.hideGui) return;
             g.pose().pushMatrix();
-            float scale=2f/mc.getWindow().getGuiScale();
+            float scale=renderScale();
             g.pose().scale(scale,scale);
             if(LOGO.enabled()) logo(g,mc);
             HudPanels.render(g,mc);
@@ -62,9 +64,11 @@ public final class MardexxHud {
                 if(count>0) {
                     int x=(int)HudLayout.x("totems",g.guiWidth()/scale/2+16,36);
                     int y=(int)HudLayout.y("totems",g.guiHeight()/scale/2-8,16);
-                    HudLayout.bounds("totems",x,y,36,16);
+                    try(var panel=HudLayout.panel(g,"totems",x,y)) {
                     g.renderItem(new ItemStack(Items.TOTEM_OF_UNDYING),x,y);
-                    g.drawString(mc.font,String.valueOf(count),x+18,y+8,0xffffffff,false);
+                    UiFont.medium(14).draw(g,String.valueOf(count),x+18,y+8,0xffffffff);
+                    HudLayout.bounds("totems",x,y,36,16);
+                    }
                 }
             }
             g.pose().popMatrix();
@@ -76,6 +80,7 @@ public final class MardexxHud {
     private static void logo(GuiGraphics g,Minecraft mc) {
         var font=UiFont.medium(14);var icons=UiFont.icons(14);
         float x=HudLayout.x("logo",4,220),y=HudLayout.y("logo",4,29.5f);
+        try(var panel=HudLayout.panel(g,"logo",x,y)) {
         String channel=ua.mardexx.retard.ClientBrand.NAME;
         float label=COMPACT.enabled()?-1:font.width(channel)+8;
         int background=HudStyle.background("logo");
@@ -122,6 +127,7 @@ public final class MardexxHud {
             font.draw(g,field.value,left+20,y+2.5f,UiShapes.LOGO_TEXT);left+=w+2;
         }
         HudLayout.bounds("logo",x,y-15.5f,Math.max(topRight,left)-x,29.5f);
+        }
     }
     private static void separator(GuiGraphics g,float x,float y) {
         UiShapes.divider(g,x,y,7,UiShapes.DIVIDER);

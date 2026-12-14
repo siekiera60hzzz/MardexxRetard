@@ -102,10 +102,7 @@ abstract class CombatInboundPacketMixin {
         return original.call(packet);
     }
 
-    @Inject(method = "handleMovePlayer", at = @At("HEAD"))
-    private void mardexx$onTeleport(ClientboundPlayerPositionPacket packet, CallbackInfo ci) {
-        CombatModules.onTeleportPacket();
-    }
+
 
     @Inject(method = "handleAddEntity", at = @At("TAIL"))
     private void mardexx$onAddEntity(ClientboundAddEntityPacket packet, CallbackInfo ci) {
@@ -116,13 +113,5 @@ abstract class CombatInboundPacketMixin {
                 CombatModules.evaluatePlayer(mc, mc.level.getEntity(packet.getId()));
             }
         });
-    }
-}
-
-@Mixin(ClientCommonPacketListenerImpl.class)
-abstract class CombatCommonInboundMixin {
-    @Inject(method = "handlePing", at = @At("HEAD"))
-    private void mardexx$onPing(ClientboundPingPacket packet, CallbackInfo ci) {
-        CombatModules.onPingPacket();
     }
 }

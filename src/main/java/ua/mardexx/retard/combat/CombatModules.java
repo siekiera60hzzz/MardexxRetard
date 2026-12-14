@@ -2,7 +2,6 @@ package ua.mardexx.retard.combat;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.vertex.PoseStack;
-import io.netty.channel.ChannelFutureListener;
 import java.util.*;
 import java.util.regex.Pattern;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -13,12 +12,7 @@ import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.core.Direction;
-import net.minecraft.network.Connection;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.common.ServerboundPongPacket;
 import net.minecraft.network.protocol.game.*;
-import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -38,7 +32,10 @@ public final class CombatModules {
 
     private static final Modules.Entry NO_VELOCITY = Modules.implement("NoVelocity");
     private static final Modules.Option NV_TYPE = NO_VELOCITY.choice(
-        "type", "Type", "Normal", "Grim", "Grim 2", "Grim 3", "Jump reset", "Normal");
+        "type", "Type", "Normal", "Normal", "Jump Reset");
+    private static final VelocityJumpReset VELOCITY_JUMP=new VelocityJumpReset();
+    private static boolean previousVelocityEnabled;
+    private static String previousVelocityMode="Normal";
 
     private static final Modules.Entry ANTI_BOT = Modules.implement("AntiBot");
     private static final Modules.Option AB_DISABLE_INTERACT = ANTI_BOT.bool(
@@ -54,19 +51,11 @@ public final class CombatModules {
     private static final Modules.Entry PACKET_CRITS = Modules.implement("PacketCriticals");
     private static final Modules.Option PC_IN_AIR_ONLY = PACKET_CRITS.bool("inAirOnly", "Airborne only", true);
 
-    private record DeferredPong(Packet<?> packet, ChannelFutureListener listener, boolean flush) {}
 
     private static final Set<UUID> BOTS = new HashSet<>();
-    private static final ArrayDeque<DeferredPong> PONG_QUEUE = new ArrayDeque<>();
-    private static final ThreadLocal<Boolean> REPLAYING_PONG = ThreadLocal.withInitial(() -> Boolean.FALSE);
 
-    private static Connection trackedConnection;
-    private static long grimWindowUntilMs;
-    private static int grimSkipTicks;
-    private static boolean jumpResetPending;
     private static int suppressForwardTicks;
     private static boolean prevAntiBotEnabled;
-    private static boolean prevNoVelocityEnabled;
     private static boolean initialized;
 
     private CombatModules() {}
@@ -82,12 +71,8 @@ public final class CombatModules {
     }
 
     private static synchronized void resetAll() {
+        VELOCITY_JUMP.reset();previousVelocityEnabled=false;previousVelocityMode="Normal";
         BOTS.clear();
-        PONG_QUEUE.clear();
-        trackedConnection = null;
-        grimWindowUntilMs = 0L;
-        grimSkipTicks = 0;
-        jumpResetPending = false;
         suppressForwardTicks = 0;
     }
 
@@ -97,9 +82,8 @@ public final class CombatModules {
             return;
         }
         syncModuleLifecycle(mc);
-        if (NO_VELOCITY.enabled()) {
-            tickVelocity(mc);
-        }
+        syncVelocityMode();
+
         if (ANTI_BOT.enabled()) {
             for (Player player : mc.level.players()) {
                 evaluatePlayer(mc, player);
@@ -119,38 +103,10 @@ public final class CombatModules {
             }
         }
 
-        boolean nvNow = NO_VELOCITY.enabled();
-        if (nvNow != prevNoVelocityEnabled) {
-            prevNoVelocityEnabled = nvNow;
-            flushDeferredPongs();
-            grimWindowUntilMs = 0L;
-            grimSkipTicks = 0;
-            jumpResetPending = false;
-        }
+
     }
 
-    private static void tickVelocity(Minecraft mc) {
-        if (!PONG_QUEUE.isEmpty() && Util.getMillis() >= grimWindowUntilMs) {
-            flushDeferredPongs();
-        }
-        if (grimSkipTicks > 0 && mc.getConnection() != null && mc.player != null) {
-            grimSkipTicks--;
-            mc.getConnection().send(new ServerboundMovePlayerPacket.PosRot(
-                mc.player.getX(),
-                mc.player.getY(),
-                mc.player.getZ(),
-                mc.player.getYRot(),
-                mc.player.getXRot(),
-                mc.player.onGround(),
-                mc.player.horizontalCollision
-            ));
-            mc.getConnection().send(new ServerboundPlayerActionPacket(
-                ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK,
-                mc.player.blockPosition(),
-                Direction.UP
-            ));
-        }
-    }
+
 
     // --- AntiBot ---
 
@@ -197,8 +153,22 @@ public final class CombatModules {
     }
 
     // --- NoVelocity ---
+    private static void syncVelocityMode() {
+        boolean enabled=NO_VELOCITY.enabled();String mode=NV_TYPE.value();
+        if(enabled!=previousVelocityEnabled || !mode.equals(previousVelocityMode)){
+            VELOCITY_JUMP.reset();previousVelocityEnabled=enabled;previousVelocityMode=mode;
+        }
+    }
+    public static void updateVelocityJumpReset(LocalPlayer player) {
+        syncVelocityMode();
+        if(NO_VELOCITY.enabled() && NV_TYPE.selected("Jump Reset") && VELOCITY_JUMP.update(player.onGround()))player.jumpFromGround();
+    }
+    public static boolean jumpResetActive(){return NO_VELOCITY.enabled() && NV_TYPE.selected("Jump Reset");}
 
     public static boolean onVelocityPacket(ClientboundSetEntityMotionPacket packet) {
+        // This hook runs before vanilla's thread handoff; mutate state only on the client thread.
+        if(!Minecraft.getInstance().isSameThread())return false;
+        syncVelocityMode();
         if (!NO_VELOCITY.enabled()) {
             return false;
         }
@@ -206,104 +176,18 @@ public final class CombatModules {
         if (mc.player == null || packet.getId() != mc.player.getId()) {
             return false;
         }
-        return switch (NV_TYPE.value()) {
-            case "Normal" -> true;
-            case "Jump reset" -> {
-                jumpResetPending = true;
-                yield false;
-            }
-            case "Grim" -> {
-                grimWindowUntilMs = Util.getMillis() + 200L;
-                yield true;
-            }
-            case "Grim 2" -> {
-                grimSkipTicks = 1;
-                yield true;
-            }
-            case "Grim 3" -> {
-                grimWindowUntilMs = Util.getMillis() + 200L;
-                grimSkipTicks = 1;
-                yield true;
-            }
-            default -> false;
-        };
+        if(NV_TYPE.selected("Jump Reset")){
+            VELOCITY_JUMP.velocity(packet.getMovement().y);return false;
+        }
+        return true;
     }
 
     public static boolean onExplodeKnockback(ClientboundExplodePacket packet) {
+        if(NV_TYPE.selected("Jump Reset"))return false;
         if (!NO_VELOCITY.enabled() || packet.playerKnockback().isEmpty()) {
             return false;
         }
-        return switch (NV_TYPE.value()) {
-            case "Normal", "Grim 2" -> true;
-            case "Grim", "Grim 3" -> {
-                grimWindowUntilMs = Util.getMillis() + 200L;
-                yield true;
-            }
-            case "Jump reset" -> {
-                jumpResetPending = true;
-                yield false;
-            }
-            default -> false;
-        };
-    }
-
-    public static void onPingPacket() {
-        if (NO_VELOCITY.enabled() && (NV_TYPE.value().equals("Grim") || NV_TYPE.value().equals("Grim 3"))) {
-            long now = Util.getMillis();
-            if (now >= grimWindowUntilMs) {
-                flushDeferredPongs();
-            }
-        }
-    }
-
-    public static void onTeleportPacket() {
-        if (NO_VELOCITY.enabled() && (NV_TYPE.value().equals("Grim") || NV_TYPE.value().equals("Grim 3"))) {
-            grimWindowUntilMs = 0L;
-            flushDeferredPongs();
-        }
-    }
-
-    public static boolean interceptOutbound(Connection sender, Packet<?> packet, ChannelFutureListener listener, boolean flush) {
-        if (REPLAYING_PONG.get() || !NO_VELOCITY.enabled()) {
-            return false;
-        }
-        String mode = NV_TYPE.value();
-        if (!(mode.equals("Grim") || mode.equals("Grim 3"))) {
-            return false;
-        }
-        synchronized (CombatModules.class) {
-            trackedConnection = sender;
-            if (packet instanceof ServerboundPongPacket && Util.getMillis() < grimWindowUntilMs) {
-                PONG_QUEUE.addLast(new DeferredPong(packet, listener, flush));
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static void flushDeferredPongs() {
-        Connection conn;
-        List<DeferredPong> batch;
-        synchronized (CombatModules.class) {
-            if (trackedConnection == null || !trackedConnection.isConnected()) {
-                PONG_QUEUE.clear();
-                return;
-            }
-            if (PONG_QUEUE.isEmpty()) {
-                return;
-            }
-            conn = trackedConnection;
-            batch = new java.util.ArrayList<>(PONG_QUEUE);
-            PONG_QUEUE.clear();
-        }
-        REPLAYING_PONG.set(Boolean.TRUE);
-        try {
-            for (DeferredPong pong : batch) {
-                conn.send(pong.packet(), pong.listener(), pong.flush());
-            }
-        } finally {
-            REPLAYING_PONG.set(Boolean.FALSE);
-        }
+        return true;
     }
 
     // --- NoSlotChange ---
@@ -460,14 +344,6 @@ public final class CombatModules {
                 ((AuraInputAccess) player.input).mardexx$moveVector(AuraMovement.vector(suppressed));
             }
         }
-        if (jumpResetPending && NO_VELOCITY.enabled() && NV_TYPE.value().equals("Jump reset")) {
-            if (player.onGround()) {
-                jumpResetPending = false;
-                Input ki = player.input.keyPresses;
-                player.input.keyPresses = new Input(ki.forward(), ki.backward(), ki.left(), ki.right(), true, ki.shift(), ki.sprint());
-            } else if (player.hurtTime <= 0) {
-                jumpResetPending = false;
-            }
-        }
+
     }
 }

@@ -164,13 +164,14 @@ public final class NotificationHud {
         notices.removeIf(notice->now-notice.born>=notice.duration);
         if(!ENABLED.enabled()) {notices.clear();return;}
         var font=UiFont.medium(12);
-        float scale=2f/mc.getWindow().getGuiScale();
+        float scale=MardexxHud.renderScale();
         float screenWidth=g.guiWidth()/scale;
         float height=notices.size()*13.5f;
         boolean preview=notices.isEmpty() && mc.screen instanceof ChatScreen;
         if(preview)height=13;
         if(height==0)return;
         float y=g.guiHeight()/scale/2+26,top=y,maxWidth=13;
+        try(var panel=HudLayout.panel(g,"notification",screenWidth/2,y)) {
         if(preview) {
             String[] icons={"G","S","J","K","I","H","M","L"};
             String icon=icons[(int)(now/500%icons.length)];
@@ -185,6 +186,7 @@ public final class NotificationHud {
             maxWidth=Math.max(maxWidth,width);
         }
         HudLayout.bounds("notification",(screenWidth-maxWidth)/2,y,maxWidth,Math.max(13,top-y));
+        }
     }
     private static void draw(GuiGraphics g,Component text,String icon,int color,float x,float y,float width,float visibility) {
         int background=HudStyle.background("notification");

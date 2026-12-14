@@ -36,10 +36,13 @@ public final class UiFont {
     private final Map<Integer,java.awt.Rectangle> inkBounds=new HashMap<>();
     private final Identifier texture;
     private final int side;
+    private final String family;
+    private final int fontSize;
     private UiFont(String family,int size) {
         this(family,size,false);
     }
     private UiFont(String family,int size,boolean smooth) {
+        this.family=family;this.fontSize=size;
         this.side = size >= 60 ? 2048 : size >= 30 ? 1024 : size >= 20 ? 768 : 512;
         var canvas=new BufferedImage(side,side,BufferedImage.TYPE_INT_ARGB);
         var graphics=canvas.createGraphics();
@@ -128,14 +131,16 @@ public final class UiFont {
         draw(g,text,x,y,colors,0);
     }
     private void draw(GuiGraphics g,String text,float x,float y,java.util.function.IntUnaryOperator colors,int tracking) {
+        int density=HudLayout.detailScale()>1?5:1;
+        UiFont detail=density==1?this:fonts.computeIfAbsent(family+"_hud5_"+fontSize,k->new UiFont(family,fontSize*5,true));
         // The 1.16.5 renderer rounds the atlas-space origin before submitting glyphs.
-        var pose=g.pose();pose.pushMatrix();pose.translate(Math.round(x*2)/2f,Math.round(y*2)/2f);pose.scale(.5f,.5f);
+        var pose=g.pose();pose.pushMatrix();pose.translate(Math.round(x*2)/2f,Math.round(y*2)/2f);pose.scale(.5f/density,.5f/density);
         int cursor=0;
         for(int i=0;i<text.length();i++) {
             char c=text.charAt(i);
-            var glyph=glyph(c);
-            if(c!=' ') g.blit(RenderPipelines.GUI_TEXTURED,texture,cursor,0,glyph.x,glyph.y,glyph.w,glyph.h,side,side,UiOpacity.color(colors.applyAsInt(i)));
-            cursor+=glyph.w-8-tracking;
+            var glyph=detail.glyph(c);
+            if(c!=' ') g.blit(RenderPipelines.GUI_TEXTURED,detail.texture,cursor+(density-1)*2,0,glyph.x,glyph.y,glyph.w,glyph.h,detail.side,detail.side,UiOpacity.color(colors.applyAsInt(i)));
+            cursor+=(glyph(c).w-8-tracking)*density;
         }
         pose.popMatrix();
     }
